@@ -116,7 +116,7 @@ nav{gap:0;padding:0 6px;justify-content:space-between}nav button{padding-inline:
 #stats h2{font-size:16px}
 nav{height:auto;min-height:44px;flex-wrap:wrap}nav button{height:44px;font-size:12px}
 }
-img[alt="紅斗泥草莓大福"]{object-fit:contain;width:150px;height:auto;display:block}.brand em{display:none}@media(max-width:680px){img[alt="紅斗泥草莓大福"]{width:128px;height:auto}}
+img[alt="紅斗泥草莓大福"]{box-sizing:content-box;object-fit:contain;width:174px;height:45px;padding:5px 10px;background:#806052;border-radius:9px;display:block}.brand em{display:none}@media(max-width:680px){img[alt="紅斗泥草莓大福"]{box-sizing:content-box;width:142px;height:38px;padding:4px 8px}}
 </style>
 <header><div class="wrap"><div class="brand"><img src="./brand-logo.png" alt="紅斗泥草莓大福" width="150" height="39"><div>紅斗泥<em>HONGTOUNI</em></div></div><div class="links"><button id="overview"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>海巡總覽</button><button id="openReport"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 16v-3m3 3V9m3 7v-5"/></svg>每月報表</button></div><div class="local"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg>互動試用</div></div></header>
 <main><div class="row title"><h1>Threads 海巡</h1><div class="tools"><button id="resetDemo">重設試用</button><button class="primary" id="runNow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M20 10a8 8 0 0 0-15-2m-1 6a8 8 0 0 0 15 2"/></svg>模擬海巡</button></div></div>
@@ -306,6 +306,7 @@ el('#runNow').onclick=()=>{
 }
 el('#resetDemo').onclick=()=>{if(confirm('重設這個分頁的所有試用內容？')){try{sessionStorage.removeItem(key)}catch{}location.reload()}}
 </script></html>
+
 
 
 
