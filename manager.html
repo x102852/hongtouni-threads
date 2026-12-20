@@ -135,7 +135,7 @@ nav{height:auto;min-height:44px;flex-wrap:wrap}nav button{height:44px;font-size:
 <form id="login"><img src="brand-logo.png" alt="紅斗泥草莓大福"><h1>品牌海巡｜登入</h1>
 <label>帳號<input id="account" autocomplete="username" required></label>
 <label>密碼<input id="pass" type="password" autocomplete="current-password" required></label>
-<button class="primary">登入</button><p id="error" role="alert"></p></form>
+<small>此分頁保留登入最多 12 小時。共用電腦請記得登出。</small><button class="primary">登入</button><p id="error" role="alert"></p></form>
 <div id="app" hidden><header><div class="wrap"><div class="brand"><img src="./brand-logo.png" alt="紅斗泥草莓大福" width="150" height="39"></div><div class="links"><button id="overview"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>海巡總覽</button><button id="openReport"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 16v-3m3 3V9m3 7v-5"/></svg>每月報表</button></div><div class="local"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg>雲端版</div></div></header>
 <main><div class="row title"><h1>Threads 海巡</h1><div class="tools"><button id="resetDemo">登出</button><button class="primary" id="runNow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M20 10a8 8 0 0 0-15-2m-1 6a8 8 0 0 0 15 2"/></svg>同步紀錄</button></div></div>
 <section id="monitor"><strong>共用紀錄</strong><div id="sources" role="status"></div><label class="replyOption"><input type="checkbox" id="includeReplies"> 納入直接回覆品牌的留言（含月報）</label><p id="latest" role="status"></p></section><section id="stats"><div class=row><h2>品牌聲量</h2><label>發文月份 <select id="month"></select></label></div><div id="numbers"></div></section><section id="queue"><div class="row queueHead"><h2>回覆審核</h2><div class="tools"><input id="find" type="search" placeholder="搜尋帳號或內文" aria-label="搜尋帳號或內文"><select id="scope" aria-label="紀錄分類"><option value="品牌討論">品牌討論</option></select></div></div><div id="selection" aria-live="polite"></div><output role=status id=msg></output><nav></nav><div id=list></div></section>
@@ -351,7 +351,15 @@ period.onchange=showMonthly
 el('#back').onclick=()=>{el('main').hidden=false;el('#monthly').hidden=true;document.body.classList.remove('reporting');document.title=baseTitle;scrollTo(0,0)}
 el('#printMonthly').onclick=()=>window.print()
 ﻿
-﻿const db=supabase.createClient('https://wqlbeebrvonddqcwmvbv.supabase.co','sb_publishable_qplI7_WF7rUgtz4l-5l2LQ_6xW8Ghrm',{auth:{persistSession:false,detectSessionInUrl:false}})
+﻿const sessionKey='htn-manager-session',untilKey=sessionKey+'-until'
+let tabStore=null
+try{sessionStorage.setItem('htn-check','1');sessionStorage.removeItem('htn-check');tabStore=sessionStorage}catch{}
+function clearTab(){
+ for(const k of [sessionKey,sessionKey+'-user',sessionKey+'-code-verifier',untilKey])tabStore?.removeItem(k)
+}
+const timeLeft=()=>Number(tabStore?.getItem(untilKey)||0)-Date.now()
+if(!(timeLeft()>0))clearTab()
+const db=supabase.createClient('https://wqlbeebrvonddqcwmvbv.supabase.co','sb_publishable_qplI7_WF7rUgtz4l-5l2LQ_6xW8Ghrm',{auth:{storageKey:sessionKey,storage:tabStore||undefined,persistSession:!!tabStore,autoRefreshToken:true,detectSessionInUrl:false}})
 let busy=false
 function mark(d){d.dirty=true;el('#msg').textContent='尚未儲存，請按「儲存修改」'}
 const dirty=()=>data.some(d=>d.dirty)
@@ -401,6 +409,7 @@ el('#login').onsubmit=async e=>{
  try{
  const res=await db.auth.signInWithPassword({email:name.toLowerCase()==='hongtouni'?'hongtouni'+'@gmail.com':name,password:el('#pass').value})
  if(res.error)throw res.error
+ if(tabStore){tabStore.setItem(untilKey,String(Date.now()+12*3600000));watchExpiry()}
  await sync()
  }catch{el('#error').textContent='登入失敗，請檢查帳號、密碼及網路。'}
  finally{btn.disabled=false;el('#pass').value=''}
@@ -412,8 +421,29 @@ setInterval(()=>{
 el('#resetDemo').onclick=async()=>{
  if(busy||dirty()&&!confirm('捨棄未儲存的修改並登出？'))return
  window.onbeforeunload=null;el('#app').hidden=true
- try{await db.auth.signOut({scope:'local'})}finally{location.reload()}
+ try{await db.auth.signOut({scope:'local'})}finally{clearTab();location.reload()}
 }
+let expiryTimer
+function watchExpiry(){
+ clearTimeout(expiryTimer)
+ if(!tabStore)return
+ if(timeLeft()>0){expiryTimer=setTimeout(watchExpiry,timeLeft()+10);return}
+ clearTab();window.onbeforeunload=null;location.reload()
+}
+async function restoreLogin(){
+ if(!tabStore){el('#login small').textContent='瀏覽器未允許儲存，重新整理後需重新登入。';return}
+ if(!(timeLeft()>0))return
+ watchExpiry()
+ const btn=el('#login button')
+ btn.disabled=true;el('#error').textContent='正在恢復登入…'
+ try{
+  const {data,error}=await db.auth.getSession()
+  if(error||!data.session)throw Error()
+  await sync()
+ }catch{clearTimeout(expiryTimer);clearTab();el('#error').textContent='登入已失效，請重新登入。'}
+ finally{btn.disabled=false}
+}
+restoreLogin()
 </script></html>
 
 
