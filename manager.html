@@ -206,7 +206,7 @@ function metadata(card,d){
  if(d.url.startsWith('https://www.threads.com/')){a.href=d.url;a.target='_blank';a.rel='noopener noreferrer'}
 }
 let opened='',onlyNew=false
-const inboxKey='patrol-read-v1'
+let inboxKey='patrol-read-v1',readMode='已讀僅存於此瀏覽器'
 let inbox=Object.create(null),memoryOnly=false
 try{Object.assign(inbox,JSON.parse(localStorage.getItem(inboxKey)||'{}'))}catch{memoryOnly=true}
 function persistInbox(){
@@ -228,11 +228,11 @@ function inboxBar(rows){
  make(bar,'b','今日新增 '+rows.filter(d=>received(d)&&taipei.format(new Date(received(d))).startsWith(today)).length)
  const toggle=make(bar,'button',(onlyNew?'顯示全部':'只看未讀')+' · '+pending.length,()=>{opened='';onlyNew=!onlyNew;filter=3;render()},onlyNew?'active':'')
  toggle.setAttribute('aria-pressed',String(onlyNew))
- make(bar,'small',memoryOnly?'無法儲存已讀紀錄':'依目前篩選 · 已讀僅存於此瀏覽器')
+ make(bar,'small',memoryOnly?'無法儲存已讀紀錄':'依目前篩選 · '+readMode)
  const all=make(bar,'button','全部標為已讀',()=>{
  if(!confirm('將目前篩選範圍內所有審核狀態的 '+pending.length+' 則標為已讀？審核結果不會改變。'))return
  for(const d of pending)inbox[d.id]={at:received(d),read:true}
- persistInbox();onlyNew=false;render()
+ persistInbox();pushReads(pending);onlyNew=false;render()
  })
  all.disabled=!pending.length
 }
@@ -244,7 +244,7 @@ const term=el('#find').value.trim().toLowerCase()
 const scoped=metrics().filter(d=>!term||('@'+(d.author||'')+' '+d.body+' '+(d.note||'')).toLowerCase().includes(term))
 
 let changed=false
-for(const d of scoped)if(received(d)&&!inbox[d.id]){inbox[d.id]={at:received(d)};changed=true}
+for(const d of scoped)if(received(d)&&!inbox[d.id]?.at){inbox[d.id]={...inbox[d.id],at:received(d)};changed=true}
 if(changed)persistInbox()
 inboxBar(scoped)
 const rows=onlyNew?scoped.filter(d=>unread(d)||d.id===opened):scoped
@@ -254,7 +254,7 @@ for(const d of rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>(Date.pa
 const shell=make(list,'article','')
 const row=make(shell,'button','',()=>{const opening=card.hidden;card.hidden=!opening;row.setAttribute('aria-expanded',String(opening));opened=opening?d.id:''
 if(opening&&unread(d)){
- inbox[d.id]={at:received(d),read:true};persistInbox()
+ inbox[d.id]={at:received(d),read:true};persistInbox();pushReads([d])
  row.querySelector('.fresh')?.remove();inboxBar(scoped)
  if(onlyNew)nav.querySelectorAll('button').forEach((btn,i)=>btn.textContent=states[i]+' '+scoped.filter(p=>unread(p)&&(i===3||p.state===i)).length)
 }
@@ -364,6 +364,48 @@ let busy=false
 function mark(d){d.dirty=true;el('#msg').textContent='尚未儲存，請按「儲存修改」'}
 const dirty=()=>data.some(d=>d.dirty)
 window.onbeforeunload=e=>{if(dirty()||busy){e.preventDefault();e.returnValue=''}}
+let readReady=false
+function readMessage(message){
+ readMode=message
+ const note=el('#inboxBar small')
+ if(note&&!memoryOnly)note.textContent='依目前篩選 · '+message
+}
+async function pushReads(items){
+ if(!readReady||!items.length)return
+ try{
+  for(let i=0;i<items.length;i+=200){
+   const r=await db.from('patrol_reads').upsert(items.slice(i,i+200).map(d=>({post_id:d.id})),{ignoreDuplicates:true})
+   if(r.error)throw r.error
+  }
+  readMessage('已讀依帳號同步')
+ }catch{readMessage('已讀待同步，稍後重試')}
+}
+async function mergeReads(uid,rows){
+ readReady=false
+ if(!uid)return
+ const key='patrol-read-v2-'+uid
+ if(inboxKey!==key){
+  inbox=Object.create(null);inboxKey=key
+  try{
+   const current=localStorage.getItem(key)
+   const legacy=!localStorage.getItem('patrol-read-migrated')?localStorage.getItem('patrol-read-v1'):null
+   Object.assign(inbox,JSON.parse(current||legacy||'{}'));persistInbox();if(!memoryOnly)localStorage.setItem('patrol-read-migrated','1')
+  }catch{memoryOnly=true}
+ }
+ try{
+  const read=new Set()
+  for(let i=0;;i+=500){
+   const r=await db.from('patrol_reads').select('post_id').order('post_id').range(i,i+499)
+   if(r.error)throw r.error
+   for(const x of r.data)read.add(x.post_id)
+   if(r.data.length<500)break
+  }
+  for(const id of read)inbox[id]={...inbox[id],read:true}
+  persistInbox();readReady=true
+  readMessage('已讀依帳號同步')
+  await pushReads(rows.filter(d=>inbox[d.id]?.read&&!read.has(d.id)))
+ }catch{readMessage('已讀僅存於此瀏覽器，尚未連上已讀紀錄')}
+}
 async function channels(){
  const panel=el('#sources')
  try{
@@ -372,8 +414,9 @@ async function channels(){
  panel.replaceChildren()
  for(const item of res.data){
  const stamp=new Date(item.checked_at)
- const lag=Date.now()-stamp.getTime()>50*60000?' · 狀態已超過 50 分鐘未更新':''
- make(panel,'div',item.channel+' ｜ '+item.message+' · 新增 '+item.added+' 則 · '+stamp.toLocaleString('zh-TW')+lag)
+ if(item.message==='尚未配置雲端排程'){make(panel,'div','Threads ｜ 雲端排程未啟用');continue}
+ const lag=Date.now()-stamp.getTime()>(item.channel==='Opera'?50:80)*60000?' · 連線狀態已過期':''
+ make(panel,'div',item.channel+' ｜ '+(item.channel==='Opera'?'上傳連線紀錄（搜尋結果請見本機）':item.message)+' · 新增 '+item.added+' 則 · '+stamp.toLocaleString('zh-TW')+lag)
  }
  if(!res.data.some(r=>r.channel==='Opera'))make(panel,'div','Opera ｜ 尚無上傳紀錄')
  }catch{panel.textContent='尚未取得收集狀態，仍可審核既有紀錄。'}
@@ -384,7 +427,7 @@ async function sync(){
  const msg=el('#app').hidden?el('#error'):el('#latest')
  msg.textContent='同步中…'
  try{
- const member=await db.from('patrol_members').select('display_name').maybeSingle()
+ const member=await db.from('patrol_members').select('display_name,user_id').maybeSingle()
  if(member.error)throw member.error
  if(!member.data){data=[];render();el('#app').hidden=true;el('#login').hidden=false;el('#error').textContent='帳號尚未授權，請聯絡管理員。';return}
  const rows=[]
@@ -393,6 +436,7 @@ async function sync(){
  if(res.error)throw res.error
  rows.push(...res.data);if(res.data.length<500)break
  }
+ await mergeReads(member.data.user_id,rows)
  data=rows.map(d=>({...d,date:d.post_date||'',time:d.post_date||'日期未填',state:states.indexOf(d.status),group:'品牌討論',origin:'雲端',source:d.source||'未分類'}))
  render()
  el('#error').textContent='';el('#login').hidden=true;el('#app').hidden=false
