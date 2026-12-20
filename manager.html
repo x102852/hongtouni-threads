@@ -1,0 +1,350 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; connect-src https://wqlbeebrvonddqcwmvbv.supabase.co; script-src &#39;self&#39; &#39;unsafe-inline&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;self&#39; data:; form-action &#39;none&#39;; base-uri &#39;none&#39;"><meta name=viewport content="width=device-width,initial-scale=1"><title>紅斗泥｜Threads 海巡</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6f2;color:#302928;font:16px/1.65 "Microsoft JhengHei",sans-serif}main,header{max-width:1020px;margin:auto;padding:22px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #dedad4}header b{font-size:20px;color:#a2332a}small,label{color:#726761;font-size:14px}h1{margin:0;font-size:30px}h2{font-size:19px;margin:12px 0}button,a,input,textarea{font:inherit}button,a{cursor:pointer;border:1px solid #ded8cf;border-radius:9px;padding:8px 15px;background:white;color:#493832;text-decoration:none;font-weight:bold}button:hover,a:hover{border-color:#a2332a}button.active,.primary{background:#9f3029;color:white;border-color:#9f3029}nav{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 15px}article,form{background:white;padding:22px;margin-bottom:16px;border:1px solid #e7dfd4;border-radius:16px}input,textarea{display:block;width:100%;padding:11px;margin:6px 0 13px;border:1px solid #dcd6ce;border-radius:8px;background:#fcfbf9;color:#302928}textarea{resize:vertical;min-height:78px}span{border-radius:6px;background:#e5f1eb;color:#26664f;font-weight:bold;padding:4px 10px;font-size:14px}.urgent{background:#fbe6df;color:#a2332a}p,h2{overflow-wrap:anywhere;white-space:pre-wrap}output{display:block;color:#226049;font-weight:bold}select{padding:8px;font:inherit} @media(max-width:600px){main,header,article{padding:14px}button,a{padding:7px 10px;font-size:14px}}
+
+#stats{background:white;border:1px solid #e7dfd4;border-radius:16px;padding:18px;margin:18px 0}
+#stats h2{margin:0}.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+.metrics button{border:2px solid transparent;text-align:left;min-width:0;background:#f8f6f2;padding:12px;border-radius:10px}.metrics b{display:block;font-size:26px;color:#993529}
+#stats select,article select{border:1px solid #ded8cf;background:white;border-radius:8px;color:#493832;padding:4px;font-size:14px}
+#stats p{margin:6px 0}.meta{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.meta input{display:inline;width:145px;padding:3px;margin:0}
+@media(max-width:620px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metrics button:hover,.metrics button:focus-visible{border-color:#cd9280}.metrics button[aria-pressed=true]{border-color:#993529;background:#fce7de;color:#882c20}#selection{font-size:15px;color:#882c20;margin:10px 0}#selection button{margin-left:12px;padding:3px 10px}
+#goTop{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));border-radius:30px;box-shadow:0 3px 16px #3213;z-index:5}main{padding-bottom:90px}
+#monthly{background:white;border-radius:16px;margin:20px auto;padding:26px 28px 92px;max-width:960px}
+#monthly h2{color:#972d23;border-top:1px solid #e6dbd7;padding-top:12px}
+#monthly a{color:#943529;border:none;padding:0;text-decoration:underline}
+#monthly p{margin:8px 0}#monthly small{display:block}
+#monthly .reportHead{padding:16px;background:#f7eee8;border-radius:12px;margin-top:16px}
+#monthly .reportHead b{font-size:25px;color:#932c24}
+#monthly .line{break-inside:avoid}
+@media print{@page{size:A4;margin:14mm}body{background:white;font-size:10pt;line-height:1.45}body.reporting> :not(#monthly),#monthly .tools,#goTop{display:none!important}#monthly{padding:0;margin:0}#monthly h1{font-size:19pt}#monthly h2{font-size:13pt;margin:9px 0 4px;padding-top:6px;break-after:avoid}#monthly small{font-size:9pt}#monthly .reportHead{padding:5px 0;margin:0}#monthly p{margin:4px 0}}
+@media screen{
+:root{--ink:#202838;--muted:#646f81;--line:#e9dfd6;--red:#9b6c58;--paper:#faf7f2}
+body{font:15px/1.55 "Segoe UI","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--paper)}
+header{display:block;background:white;max-width:none;padding:0;border-color:var(--line)}
+.wrap,main{max-width:1240px;padding:0 38px;margin:auto}
+main{padding-bottom:96px}
+.wrap,.brand,.tools,.links,.local,button,a,.byline{display:flex;align-items:center;gap:9px}
+button,a{display:inline-flex;justify-content:center;line-height:1.4;font-size:14px;font-weight:600;min-height:37px;padding:8px 14px;border-color:#e6d9cf;color:#3c4759;border-radius:8px;transition:background .16s,border-color .16s}
+button:not(.primary):hover,a:hover{background:#f5eee7;border-color:#bcc3cf}
+:focus-visible{outline:3px solid #648ec3;outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:white}
+button.primary:hover{background:#825846}button:disabled{opacity:.65;cursor:wait}
+.wrap{height:72px;gap:42px}.brand{font-size:19px;line-height:1.3;letter-spacing:2px;font-weight:750}
+.brand em{font:700 9px/1.7 "Segoe UI";display:block;letter-spacing:1.6px;color:var(--red)}
+.links{height:100%}.links button,nav button{height:100%;border:none;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);padding:3px 12px 0}
+body:not(.reporting) #overview,.reporting #openReport,nav button.active,nav button.active:hover{color:var(--red);border-color:var(--red);background:none}
+.local{margin-left:auto;font-size:13px;color:var(--muted)}
+.title{margin:26px 0 18px}h1{font-size:27px;letter-spacing:-.6px}h2,#stats h2{font-size:19px;margin:0}
+#monitor,#queue,#stats,form,#monthly{border:1px solid var(--line);border-radius:15px;background:white;box-shadow:0 2px 4px #1e2d4310}
+#monitor{padding:17px 22px;background:#222e40;color:white;border:none}
+#monitor button{background:#ffffff0b;color:#f4f7fc;border-color:#ffffff38;font-size:13px}
+#monitor button:hover{background:#ffffff21}
+#patrolState:before{content:'';display:inline-block;background:#aab1ba;width:8px;height:8px;margin:0 12px 2px 4px;box-shadow:0 0 0 4px #ffffff12;border-radius:50%}
+[data-status=on] #patrolState:before{background:#58e1af}
+[data-status=error] #patrolState:before{background:#ff947f}
+#latest{font-size:13px;color:#c7d1de;margin:5px 0 0 24px;white-space:normal}
+#latest.urgent{color:#ffb7a7;background:none}
+#history{max-height:230px;overflow:auto;font-size:13px;color:#cfdae8}
+#history p{border-bottom:1px solid #ffffff22;padding:6px}
+#logBox{border-top:1px solid #ffffff22;margin-top:14px}
+#stats{padding:18px 22px 13px;margin:18px 0;position:relative}
+#stats select,select,#find,article select{background:white;color:#414b5a;border:1px solid #dde1e6;padding:7px 10px;border-radius:8px;font-size:14px;margin:0}
+#stats select{margin-left:8px}
+.metrics{gap:12px;margin:14px 0 0}
+.metrics button{display:grid;grid-template-columns:1fr auto;align-items:end;justify-content:stretch;gap:3px;background:#fbf8f4;border-radius:10px;padding:11px 14px;color:#4f596c;font-size:14px;border:1px solid transparent}
+.metrics button b{grid-column:1;line-height:1.3;color:var(--c);font:650 30px/1.3 "Segoe UI";letter-spacing:-1px}
+.metrics button small{grid-column:2;padding-bottom:4px;font-size:13px;color:var(--c)}
+.metrics button{--c:#263246}
+.metrics button:nth-child(2),[data-tone=正面]{--c:#aa7b7b}
+.metrics button:nth-child(3),[data-tone=中性]{--c:#c2958c}
+.metrics button:nth-child(4),[data-tone=負面]{--c:#965f55}
+.metrics button:nth-child(5),[data-tone=褒貶都有]{--c:#c39d6f}
+.metrics button:nth-child(6),[data-tone=待確認]{--c:#898989}
+.metrics button[aria-pressed=true],.metrics button:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 6%,white);color:var(--c)}
+.strip{display:flex;height:5px;gap:3px;overflow:hidden;border-radius:6px;grid-row:2}
+.strip i{background:var(--c)}
+#numbers{display:grid;gap:12px}#numbers p{margin:0;font-size:13px;color:var(--muted)}
+#stats summary{position:absolute;bottom:13px;right:22px;color:var(--muted);font-size:13px;cursor:pointer}
+#stats details[open] summary{position:static;margin:10px 0}
+#queue{overflow:hidden;margin-bottom:16px}
+.queueHead{padding:18px 22px 6px}
+#find{width:215px}
+nav{gap:12px;margin:0;height:48px;padding:0 12px;border-bottom:1px solid var(--line)}
+#selection:empty{display:none}#selection,#msg{padding:0 22px}
+#list article{padding:0;margin:0;border:none;border-radius:0;border-bottom:1px solid var(--line)}
+#list article:only-child:not(:has(.summary)){padding:32px;text-align:center}
+#list .summary{display:grid;grid-template-columns:42px minmax(0,1fr) auto 18px;gap:16px;width:100%;padding:16px 22px;text-align:left;background:white;border:none;border-radius:0;font-weight:400}
+#list .summary:hover,#list .summary[aria-expanded=true]{background:#f9fafc}
+.avatar{width:42px;height:42px;display:grid;place-items:center;background:#feebc8;color:#8b6758;font:700 18px "Segoe UI";border-radius:50%}
+.avatar[data-color="1"]{background:#ddeeea;color:#2a746a}.avatar[data-color="2"]{background:#e6e9fa;color:#555ca4}.avatar[data-color="3"]{background:#fff0d7;color:#986625}.avatar[data-color="4"]{background:#ede5fa;color:#774d99}
+.byline{flex-wrap:wrap;gap:8px}.byline strong{font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.byline span{font-size:12px;font-weight:600;color:var(--c,#667085);background:color-mix(in srgb,var(--c,#667085) 10%,white);padding:3px 9px;border-radius:6px}
+small,label,.when{color:var(--muted);font-size:13px}.preview{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:6px;color:#495366;font-size:15px}
+.arrow{font:20px Arial;color:#70798b}.summary[aria-expanded=true] .arrow{transform:rotate(180deg)}
+.full{padding:14px 28px 22px 80px;background:#f9fafc}
+.full h2{margin:10px 0;font-size:16px;font-weight:500}.full a{margin-right:8px}.full textarea{background:white;border-color:#d6dbe3;min-height:95px}
+.full .row{justify-content:flex-end}.full .row button:first-child{margin-right:auto}
+#monthly{max-width:1060px}#monthly .tools{justify-content:space-between;flex-wrap:wrap;margin-bottom:24px}
+#monthly .reportHead{background:#f7eee8}#monthly a{min-height:0}
+#entry{margin:16px 0}
+.busy svg{animation:rotate 1.5s linear infinite}@keyframes rotate{to{transform:rotate(360deg)}}
+@media(max-width:960px){
+.wrap,main{padding-inline:18px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.tools{flex-wrap:wrap}
+#stats summary{position:static;margin-top:6px}.wrap{gap:18px}
+}
+@media(max-width:680px){
+.wrap,main{padding-inline:12px}.wrap{gap:8px;justify-content:space-between;height:62px}.local,.links svg{display:none}
+.brand{font-size:16px;gap:7px}.brand em{font-size:8px}.brand svg{width:34px}
+.links{gap:2px}.links button{padding-inline:7px;font-size:13px}
+h1{font-size:20px}.title{margin:17px 0 12px}.title a{font-size:12px;border:none;padding:0;background:none}.tools{gap:7px}.tools button{padding:7px 10px;font-size:13px}
+#monitor,#stats,.queueHead{padding:14px}#stats{margin:12px 0}#latest{margin-left:0;font-size:12px}#patrolState{font-size:14px}
+.metrics button{display:block;position:relative;padding:8px;font-size:13px}.metrics button b{font-size:24px}.metrics button small{position:absolute;right:6px;bottom:7px;font-size:11px}
+h2,#stats h2{font-size:17px}#stats select{margin-left:0}.queueHead{padding-bottom:3px}
+.queueHead .tools{display:grid;width:100%;grid-template-columns:1fr auto}#find{grid-column:1/-1;width:100%}
+nav{gap:0;padding:0 6px;justify-content:space-between}nav button{padding-inline:5px;font-size:13px}
+#list .summary{grid-template-columns:minmax(0,1fr) 14px;gap:4px;padding:13px 15px}.avatar{display:none}.when{grid-row:2;font-size:12px}.arrow{grid-area:1/2}
+.full{padding:14px}.full .row{gap:5px}.full .row button{padding:7px;font-size:13px}
+#monthly{margin:12px;padding:14px}
+}}
+[hidden]{display:none!important}
+@media screen and (max-width:420px){
+.title{gap:4px}.title .tools button{padding-inline:7px;font-size:12px}
+.metrics button small{position:static;display:block;padding:0}
+.metrics button{display:flex;flex-direction:column;justify-content:start;align-items:start;gap:0}
+#numbers p{font-size:12px;white-space:normal}
+#stats h2{font-size:16px}
+nav{height:auto;min-height:44px;flex-wrap:wrap}nav button{height:44px;font-size:12px}
+}
+img[alt="紅斗泥草莓大福"]{box-sizing:content-box;object-fit:contain;width:174px;height:45px;padding:5px 10px;background:#806052;border-radius:9px;display:block}.brand em{display:none}@media(max-width:680px){img[alt="紅斗泥草莓大福"]{box-sizing:content-box;width:142px;height:38px;padding:4px 8px}}
+
+#login{max-width:390px;margin:12vh auto;padding:26px;background:white;border-radius:20px;box-shadow:0 10px 40px #59332016}
+#login input,#login button{display:block;width:100%;padding:12px;margin:8px 0 18px;font-size:16px}
+#login img{margin:auto}#error{color:#963625}
+</style>
+<form id="login"><img src="brand-logo.png" alt="紅斗泥草莓大福"><h1>品牌海巡｜主管登入</h1>
+<label>帳號<input id="account" autocomplete="username" required></label>
+<label>密碼<input id="pass" type="password" autocomplete="current-password" required></label>
+<button class="primary">登入</button><p id="error" role="alert"></p></form>
+<div id="app" hidden><header><div class="wrap"><div class="brand"><img src="./brand-logo.png" alt="紅斗泥草莓大福" width="150" height="39"><div>紅斗泥<em>HONGTOUNI</em></div></div><div class="links"><button id="overview"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>海巡總覽</button><button id="openReport"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 16v-3m3 3V9m3 7v-5"/></svg>每月報表</button></div><div class="local"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg>主管版</div></div></header>
+<main><div class="row title"><h1>Threads 海巡</h1><div class="tools"><button id="resetDemo">登出</button><button class="primary" id="runNow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M20 10a8 8 0 0 0-15-2m-1 6a8 8 0 0 0 15 2"/></svg>同步紀錄</button></div></div>
+<section id="monitor"><strong>主管共用紀錄 · 尚未啟用 Threads 自動搜尋</strong><label style="display:block;margin-top:10px"><input type="checkbox" id="includeReplies"> 納入直接回覆品牌的留言（含月報）</label><p id="latest" role="status"></p></section><section id="stats"><div class=row><h2>品牌聲量</h2><label>發文月份 <select id="month"></select></label></div><div id="numbers"></div></section><section id="queue"><div class="row queueHead"><h2>回覆審核</h2><div class="tools"><input id="find" type="search" placeholder="搜尋帳號或內文" aria-label="搜尋帳號或內文"><select id="scope" aria-label="紀錄分類"><option value="品牌討論">品牌討論</option></select></div></div><div id="selection" aria-live="polite"></div><output role=status id=msg></output><nav></nav><div id=list></div></section>
+修改後請儲存。確認草稿不會發送到 Threads。</small></main>
+<section id="monthly" hidden><div class="row tools"><button id="back">← 返回海巡</button><label>報表月份 <select id="period"></select></label><button class="primary" id="printMonthly">列印／另存 PDF</button></div><div id="reportBody"></div></section>
+<button class="primary" id="goTop" hidden aria-label="回到頁面頂端">↑ 回頂端</button>
+</div><script src="supabase.js"></script><script>
+const el=s=>document.querySelector(s),states=['待審','已確認','已略過','全部']
+let data=[],filter=0
+function make(parent,tag,text,action,cls=''){let n=document.createElement(tag);n.textContent=text;n.className=cls;if(action)n.onclick=action;parent.append(n);return n}
+
+const moods=['正面','中性','負面','待確認','無關','褒貶都有']
+let month='', moodFilter=''
+el('#includeReplies').onchange=()=>render()
+function isOwnThreadReply(d){
+ if(el('#includeReplies').checked)return false
+ const owner=d.rootAuthor||d.parentAuthor
+ if(owner)return /^@?hong_tou_ni$/i.test(owner.trim())
+ return /^\s*(?:正在回[覆復]|回[覆復]給?|Replying to)\s*[:：]?\s*[@＠]\s*hong_tou_ni(?![\w.])/i.test(d.body||'')
+}
+function metrics(){
+ const visible=data.filter(d=>!isOwnThreadReply(d))
+ const picker=el('#month');picker.replaceChildren(new Option('全部月份',''))
+ const months=[...new Set(visible.map(d=>d.date.slice(0,7)||'日期未填'))].sort().reverse()
+ for(const m of months)picker.add(new Option(m,m))
+ if(!months.includes(month))month=''
+ picker.value=month;picker.onchange=()=>{month=picker.value;filter=3;render()}
+ const pool=visible.filter(d=>!month||(d.date.slice(0,7)||'日期未填')===month)
+ const rows=pool.filter(d=>(d.group||'品牌討論')==='品牌討論')
+ const ok=rows.filter(d=>!['無關','待確認'].includes(d.mood))
+ const counts=moods.map(m=>rows.filter(d=>d.mood===m).length)
+ const root=el('#numbers');root.replaceChildren()
+ const grid=make(root,'div','',null,'metrics')
+ ;['相關提及','正面','中性','負面','褒貶都有','待確認'].forEach((name,i)=>{
+ const cell=make(grid,'button',name,()=>{
+ moodFilter=moodFilter===name?'':name
+ el('#scope').value='品牌討論';filter=3;render()
+ el('.metrics').children[i].focus({preventScroll:true})
+ })
+ cell.setAttribute('aria-pressed',String(moodFilter===name))
+ cell.title=moodFilter===name?'取消篩選':'只看'+name
+ make(cell,'b',String([ok.length,...counts.slice(0,3),counts[5],counts[3]][i]))
+ if(i>0&&i<=4)make(cell,'small',ok.length?Math.round(counts[i===4?5:i-1]*1000/ok.length)/10+'%':'—')
+ })
+ make(root,'p','相關來源　'+['貼文','留言','未分類'].map(k=>k+' '+ok.filter(d=>d.source===k).length).join('　')+'　｜　排除無關 '+counts[4])
+ const strip=make(root,'div','',null,'strip')
+ for(const idx of [0,1,2,5])if(counts[idx]){const piece=make(strip,'i','');piece.style.flex=counts[idx];piece.title=moods[idx]+' '+counts[idx];piece.dataset.tone=moods[idx]}
+ const picker2=el('#scope')
+ for(const o of picker2.options)o.textContent=o.value+' '+pool.filter(d=>(d.group||'品牌討論')===o.value).length
+ picker2.onchange=()=>{moodFilter='';filter=3;render()}
+ const info=el('#selection');info.replaceChildren()
+ if(moodFilter){
+ const selected=moodFilter==='相關提及'?ok:rows.filter(d=>d.mood===moodFilter)
+ info.textContent='篩選中 · '+moodFilter+' '+selected.length+' 則'
+ make(info,'button','清除篩選',()=>{moodFilter='';filter=3;render()})
+ return selected
+ }
+ info.textContent=''
+ return pool.filter(d=>(d.group||'品牌討論')===picker2.value)
+}
+function metadata(card,d){
+ const line=make(card,'div','',null,'meta')
+
+ const sel=make(make(line,'label','情緒 '),'select','')
+ moods.forEach(c=>sel.add(new Option(c,c)));sel.value=d.mood
+ sel.onchange=()=>{d.mood=sel.value;mark(d)}
+ const a=make(line,'a','查看原文')
+ if(d.url.startsWith('https://www.threads.com/')){a.href=d.url;a.target='_blank';a.rel='noopener noreferrer'}
+}
+let opened=''
+el('#find').oninput=()=>render()
+el('#overview').onclick=()=>{el('#back').click();window.scrollTo(0,0)}
+function render(){
+const term=el('#find').value.trim().toLowerCase()
+const rows=metrics().filter(d=>!term||('@'+(d.author||'')+' '+d.body+' '+(d.note||'')).toLowerCase().includes(term))
+
+let nav=el('nav'),list=el('#list');nav.replaceChildren();list.replaceChildren()
+states.forEach((s,i)=>make(nav,'button',s+' '+rows.filter(d=>i===3||d.state===i).length,()=>{filter=i;render()},filter===i?'active':''))
+for(const d of rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>(b.mood==='負面')-(a.mood==='負面'))){
+const shell=make(list,'article','')
+const row=make(shell,'button','',()=>{const opening=card.hidden;card.hidden=!opening;row.setAttribute('aria-expanded',String(opening));opened=opening?d.id:''},'summary')
+row.setAttribute('aria-expanded',String(d.id===opened))
+const avatar=make(row,'i',(d.author||'手').slice(0,1).toUpperCase(),'','avatar')
+avatar.dataset.color=(d.author||'a').charCodeAt(0)%5
+const content=make(row,'div','',null,'excerpt')
+const byline=make(content,'div','',null,'byline')
+make(byline,'strong',d.author?'@'+d.author:'手動暫存')
+const badge=make(byline,'span',d.mood==='負面'?'負面 · 優先':d.mood||'待確認');badge.dataset.tone=d.mood
+make(byline,'small',d.source||'未分類')
+make(content,'div',d.body,null,'preview')
+const date=make(row,'small',d.date||d.time||'日期未填',null,'when')
+date.title=d.time||''
+make(row,'i','⌄',null,'arrow')
+const card=make(shell,'div','',null,'full')
+card.hidden=d.id!==opened
+make(card,'small',states[d.state]+'　·　'+d.time)
+make(card,'h2',d.body);
+metadata(card,d);let area=make(make(card,'label',' 回覆草稿'),'textarea','');area.value=d.draft;area.readOnly=d.state!==0
+area.oninput=()=>{d.draft=area.value;mark(d)}
+let bar=make(card,'div','',null,'row')
+make(bar,'button','複製草稿',async()=>{try{await navigator.clipboard.writeText(area.value);el('#msg').textContent='已複製，尚未發送'}catch{area.select();el('#msg').textContent='請按 Ctrl+C 複製'}})
+
+ const feedback=make(card,'p',d.dirty?'尚未儲存':'')
+ async function change(i){
+ if(busy)return
+ if(i===1&&!d.draft.trim()){feedback.textContent='請先填寫草稿';area.focus();return}
+ busy=true;el('#queue').inert=true
+ feedback.textContent='儲存中…'
+ try{
+ const {data:row,error}=await db.from('patrol_posts').update({draft:d.draft,mood:d.mood,status:states[i]}).eq('id',d.id).eq('version',d.version).select('version').maybeSingle()
+ if(error)throw error
+ if(!row){feedback.textContent='版本已變更或權限已失效。請複製草稿再同步。';return}
+ Object.assign(d,{version:row.version,state:i,dirty:false})
+ el('#msg').textContent='已儲存 · '+states[i]+' · 未發送';render()
+ }catch{feedback.textContent='儲存失敗，請保留草稿並檢查連線。'}
+ finally{busy=false;el('#queue').inert=false}
+ }
+ make(bar,'button','儲存修改',()=>change(d.state))
+if(!d.state){make(bar,'button','略過',()=>change(2));make(bar,'button','確認草稿',()=>change(1),'primary')}else make(bar,'button','退回待審',()=>change(0))
+}
+if(!list.children.length)make(list,'article','目前沒有這類紀錄。')
+}
+const go=el('#goTop')
+function syncTop(){go.hidden=window.scrollY<280}
+addEventListener('scroll',syncTop,{passive:true});syncTop()
+go.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+const period=el('#period'),baseTitle=document.title
+const eligible=()=>data.filter(d=>d.group==='品牌討論'&&d.origin&&!isOwnThreadReply(d)&&d.date&&d.mood!=='無關')
+const labels=Object.create(null)
+function showMonthly(){
+ const m=period.value,box=el('#reportBody');box.replaceChildren()
+ const head=t=>make(box,'h2',t),line=t=>make(box,'p',t,null,'line'),note=t=>make(box,'small',t)
+ if(!m){line('目前沒有可按月份統計的海巡紀錄。');return}
+ document.title='紅斗泥 Threads 品牌月報 '+m
+ let dt=new Date(m+'-01T00:00:00Z');dt.setUTCMonth(dt.getUTCMonth()-1)
+ const prev=dt.toISOString().slice(0,7),rows=eligible(),confirmed=rows.filter(d=>d.mood!=='待確認')
+ const at=(list,key)=>list.filter(d=>d.date.startsWith(key))
+ const now=at(confirmed,m),last=at(confirmed,prev),n=now.length,waiting=at(rows,m).length-n
+ const types=['正面','中性','負面','褒貶都有']
+ const count=(a,k,v)=>a.filter(x=>x[k]===v).length
+ const tally=a=>types.map(k=>k+' '+count(a,'mood',k)).join('　')
+ const link=(node,d)=>make(node,'small','@'+d.author)
+ const group=(key)=>{const g=new Map();for(const d of now)for(const v of key(d)){if(!g.has(v))g.set(v,[]);g.get(v).push(d)}return [...g].sort((a,b)=>b[1].length-a[1].length)}
+ make(box,'h1','紅斗泥｜Threads 月報　'+m)
+ note('依已同步的品牌討論統計。'+(el('#includeReplies').checked?'含直接回覆品牌的留言。':'不含直接回覆品牌的留言。')+'')
+ const banner=make(box,'div','',null,'reportHead')
+ make(banner,'b','相關提及 '+n+' 則')
+ make(banner,'p',['貼文','留言','未分類'].map(k=>k+' '+count(now,'source',k)).join('　')+'　｜　待確認 '+waiting+'（另列）')
+ line(at(rows,prev).length?'上月 '+prev+' 收錄 '+last.length+' 則相關提及，本月較上月'+(n===last.length?'持平':(n>last.length?'增加':'減少')+Math.abs(n-last.length)+' 則')+'。':'上月無收錄資料，無法比較。')
+ if(!n){line('本月沒有已確認的相關提及，暫無法分析。');return}
+ const days=group(d=>[d.date.slice(5)]),peak=days.filter(x=>x[1].length===days[0][1].length)
+ line('討論最多的日期　'+peak.map(x=>x[0]).join('、')+'（每日 '+peak[0][1].length+' 則）')
+ head('評價分布')
+ line(types.map(k=>{let c=count(now,'mood',k);return k+' '+c+'（'+(100*c/n).toFixed(1)+'%）'}).join('　'))
+ head('顧客意見與改善追蹤')
+ const issues=now.filter(d=>['負面','褒貶都有'].includes(d.mood))
+ if(!issues.length)line('本月收錄中沒有負面或褒貶都有的紀錄。')
+ for(const d of issues){const info=labels[d.id]||[],p=line(d.date+'　'+(info[2]||d.body.slice(0,60))+'　');link(p,d);if(d.follow){p.append('　');link(p,{url:d.follow,author:d.author+' 續文'})}line('建議追蹤　'+(info[3]||'核對原文與現場情況。'))}
+ head('互動與審核')
+ line(states.slice(0,3).map((s,i)=>(i===1?'草稿已確認':s)+' '+count(now,'state',i)).join('　')+'　｜　負面或混合評價待審 '+count(issues,'state',0))
+ note('目前只記錄草稿審核。已回覆數、轉交件數、客訴結案狀態與平均回覆時間尚無紀錄。')
+}
+el('#openReport').onclick=()=>{
+ const months=[...new Set(eligible().map(d=>d.date.slice(0,7)))].sort().reverse()
+ period.replaceChildren(...months.map(x=>new Option(x,x)));if(months.includes(month))period.value=month
+ el('main').hidden=true;el('#monthly').hidden=false;document.body.classList.add('reporting');showMonthly();scrollTo(0,0)
+}
+period.onchange=showMonthly
+el('#back').onclick=()=>{el('main').hidden=false;el('#monthly').hidden=true;document.body.classList.remove('reporting');document.title=baseTitle;scrollTo(0,0)}
+el('#printMonthly').onclick=()=>window.print()
+﻿
+﻿const db=supabase.createClient('https://wqlbeebrvonddqcwmvbv.supabase.co','sb_publishable_qplI7_WF7rUgtz4l-5l2LQ_6xW8Ghrm',{auth:{persistSession:false,detectSessionInUrl:false}})
+let busy=false
+function mark(d){d.dirty=true;el('#msg').textContent='尚未儲存，請按「儲存修改」'}
+const dirty=()=>data.some(d=>d.dirty)
+window.onbeforeunload=e=>{if(dirty()||busy){e.preventDefault();e.returnValue=''}}
+async function sync(){
+ if(busy||dirty()&&!confirm('同步會捨棄尚未儲存的變更，確定繼續？'))return
+ busy=true;el('#queue').inert=true
+ const msg=el('#app').hidden?el('#error'):el('#latest')
+ msg.textContent='同步中…'
+ try{
+ const member=await db.from('patrol_members').select('display_name').maybeSingle()
+ if(member.error)throw member.error
+ if(!member.data){data=[];render();el('#app').hidden=true;el('#login').hidden=false;el('#error').textContent='帳號尚未授權，請聯絡管理員。';return}
+ const rows=[]
+ for(let start=0;;start+=500){
+ const res=await db.from('patrol_posts').select('*').order('post_date',{ascending:false,nullsFirst:false}).order('id').range(start,start+499)
+ if(res.error)throw res.error
+ rows.push(...res.data);if(res.data.length<500)break
+ }
+ data=rows.map(d=>({...d,date:d.post_date||'',time:d.post_date||'日期未填',state:states.indexOf(d.status),group:'品牌討論',origin:'雲端',source:d.source||'未分類'}))
+ render()
+ el('#error').textContent='';el('#login').hidden=true;el('#app').hidden=false
+ el('#msg').textContent=''
+ el('#latest').textContent=member.data.display_name+' · '+data.length+' 則 · '+new Date().toLocaleTimeString()+' 同步。按「同步紀錄」取得最新變更。'
+ }catch{msg.textContent='同步失敗，請檢查網路或重新登入。'}
+ finally{busy=false;el('#queue').inert=false}
+}
+el('#login').onsubmit=async e=>{
+ e.preventDefault()
+ const btn=el('#login button'),name=el('#account').value.trim()
+ btn.disabled=true;el('#error').textContent='登入中…'
+ try{
+ const res=await db.auth.signInWithPassword({email:name.toLowerCase()==='hongtouni'?'hongtouni'+'@gmail.com':name,password:el('#pass').value})
+ if(res.error)throw res.error
+ await sync()
+ }catch{el('#error').textContent='登入失敗，請檢查帳號、密碼及網路。'}
+ finally{btn.disabled=false;el('#pass').value=''}
+}
+el('#runNow').onclick=sync
+el('#resetDemo').onclick=async()=>{
+ if(busy||dirty()&&!confirm('捨棄未儲存的修改並登出？'))return
+ window.onbeforeunload=null;el('#app').hidden=true
+ try{await db.auth.signOut({scope:'local'})}finally{location.reload()}
+}
+</script></html>
+
+
+
+
+
