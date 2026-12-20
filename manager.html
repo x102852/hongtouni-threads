@@ -125,6 +125,12 @@ img[alt="紅斗泥草莓大福"]{box-sizing:content-box;object-fit:contain;width
 #monitor input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;accent-color:#ad6b58}
 #sources{display:grid;gap:6px;color:#dbe6f4;font-size:14px;margin:8px 0}
 #latest{margin-left:0}
+
+#inboxBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;background:#faf7f4;border-block:1px solid var(--line);font-size:14px}
+#inboxBar button{padding:6px 12px;font-size:14px}
+#inboxBar small{margin-right:auto;font-size:13px}
+.byline .fresh{background:#b52f28;color:white;letter-spacing:.06em;font-size:11px}
+.summary .received{display:block;font-size:12px;margin-top:4px;color:#626b79}
 </style>
 <form id="login"><img src="brand-logo.png" alt="紅斗泥草莓大福"><h1>品牌海巡｜主管登入</h1>
 <label>帳號<input id="account" autocomplete="username" required></label>
@@ -199,29 +205,73 @@ function metadata(card,d){
  const a=make(line,'a','查看原文')
  if(d.url.startsWith('https://www.threads.com/')){a.href=d.url;a.target='_blank';a.rel='noopener noreferrer'}
 }
-let opened=''
+let opened='',onlyNew=false
+const inboxKey='patrol-read-v1'
+let inbox=Object.create(null),memoryOnly=false
+try{Object.assign(inbox,JSON.parse(localStorage.getItem(inboxKey)||'{}'))}catch{memoryOnly=true}
+function persistInbox(){
+ try{localStorage.setItem(inboxKey,JSON.stringify(inbox))}catch{memoryOnly=true}
+}
+function received(d){
+ // Before collected_at is available, version zero retains the initial insert timestamp.
+ return d.collected||d.collected_at||inbox[d.id]?.at||(Number(d.version)===0?d.updated_at:null)
+}
+function unread(d){
+ return Date.parse(received(d))>=Date.parse('2026-12-20T21:49:00+08:00')&&!inbox[d.id]?.read
+}
+const taipei=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
+function inboxBar(rows){
+ let bar=el('#inboxBar')
+ if(!bar){bar=document.createElement('div');bar.id='inboxBar';el('nav').before(bar)}
+ bar.replaceChildren()
+ const today=taipei.format(new Date()).slice(0,10),pending=rows.filter(unread)
+ make(bar,'b','今日新增 '+rows.filter(d=>received(d)&&taipei.format(new Date(received(d))).startsWith(today)).length)
+ const toggle=make(bar,'button',(onlyNew?'顯示全部':'只看未讀')+' · '+pending.length,()=>{opened='';onlyNew=!onlyNew;filter=3;render()},onlyNew?'active':'')
+ toggle.setAttribute('aria-pressed',String(onlyNew))
+ make(bar,'small',memoryOnly?'無法儲存已讀紀錄':'依目前篩選 · 已讀僅存於此瀏覽器')
+ const all=make(bar,'button','全部標為已讀',()=>{
+ if(!confirm('將目前篩選範圍內所有審核狀態的 '+pending.length+' 則標為已讀？審核結果不會改變。'))return
+ for(const d of pending)inbox[d.id]={at:received(d),read:true}
+ persistInbox();onlyNew=false;render()
+ })
+ all.disabled=!pending.length
+}
+
 el('#find').oninput=()=>render()
 el('#overview').onclick=()=>{el('#back').click();window.scrollTo(0,0)}
 function render(){
 const term=el('#find').value.trim().toLowerCase()
-const rows=metrics().filter(d=>!term||('@'+(d.author||'')+' '+d.body+' '+(d.note||'')).toLowerCase().includes(term))
+const scoped=metrics().filter(d=>!term||('@'+(d.author||'')+' '+d.body+' '+(d.note||'')).toLowerCase().includes(term))
 
+let changed=false
+for(const d of scoped)if(received(d)&&!inbox[d.id]){inbox[d.id]={at:received(d)};changed=true}
+if(changed)persistInbox()
+inboxBar(scoped)
+const rows=onlyNew?scoped.filter(d=>unread(d)||d.id===opened):scoped
 let nav=el('nav'),list=el('#list');nav.replaceChildren();list.replaceChildren()
 states.forEach((s,i)=>make(nav,'button',s+' '+rows.filter(d=>i===3||d.state===i).length,()=>{filter=i;render()},filter===i?'active':''))
-for(const d of rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>(b.mood==='負面')-(a.mood==='負面'))){
+for(const d of rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>(Date.parse(received(b))||0)-(Date.parse(received(a))||0)||(b.mood==='負面')-(a.mood==='負面'))){
 const shell=make(list,'article','')
-const row=make(shell,'button','',()=>{const opening=card.hidden;card.hidden=!opening;row.setAttribute('aria-expanded',String(opening));opened=opening?d.id:''},'summary')
+const row=make(shell,'button','',()=>{const opening=card.hidden;card.hidden=!opening;row.setAttribute('aria-expanded',String(opening));opened=opening?d.id:''
+if(opening&&unread(d)){
+ inbox[d.id]={at:received(d),read:true};persistInbox()
+ row.querySelector('.fresh')?.remove();inboxBar(scoped)
+ if(onlyNew)nav.querySelectorAll('button').forEach((btn,i)=>btn.textContent=states[i]+' '+scoped.filter(p=>unread(p)&&(i===3||p.state===i)).length)
+}
+if(!opening&&onlyNew)render()},'summary')
 row.setAttribute('aria-expanded',String(d.id===opened))
 const avatar=make(row,'i',(d.author||'手').slice(0,1).toUpperCase(),'','avatar')
 avatar.dataset.color=(d.author||'a').charCodeAt(0)%5
 const content=make(row,'div','',null,'excerpt')
 const byline=make(content,'div','',null,'byline')
 make(byline,'strong',d.author?'@'+d.author:'手動暫存')
-const badge=make(byline,'span',d.mood==='負面'?'負面 · 優先':d.mood||'待確認');badge.dataset.tone=d.mood
+if(unread(d))make(byline,'span','NEW',null,'fresh')
+const badge=make(byline,'span',d.mood==='負面'?'負面':d.mood||'待確認');badge.dataset.tone=d.mood
 make(byline,'small',d.source||'未分類')
 make(content,'div',d.body,null,'preview')
 const date=make(row,'small',d.date||d.time||'日期未填',null,'when')
-date.title=d.time||''
+date.title='發文日 '+(d.date||d.time||'未填');date.textContent='發文 '+date.textContent
+if(received(d))make(content,'small','收錄 '+taipei.format(new Date(received(d))),null,'received')
 make(row,'i','⌄',null,'arrow')
 const card=make(shell,'div','',null,'full')
 card.hidden=d.id!==opened
