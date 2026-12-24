@@ -250,7 +250,8 @@ inboxBar(scoped)
 const rows=onlyNew?scoped.filter(d=>unread(d)||d.id===opened):scoped
 let nav=el('nav'),list=el('#list');nav.replaceChildren();list.replaceChildren()
 states.forEach((s,i)=>make(nav,'button',s+' '+rows.filter(d=>i===3||d.state===i).length,()=>{filter=i;render()},filter===i?'active':''))
-for(const d of rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>(Date.parse(received(b))||0)-(Date.parse(received(a))||0)||(b.mood==='負面')-(a.mood==='負面'))){
+const priority=d=>d.state===0&&['負面','褒貶都有'].includes(d.mood)?1:0
+for(const d of rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>priority(b)-priority(a)||(Date.parse(received(b))||0)-(Date.parse(received(a))||0)||(b.mood==='負面')-(a.mood==='負面'))){
 const shell=make(list,'article','')
 const row=make(shell,'button','',()=>{const opening=card.hidden;card.hidden=!opening;row.setAttribute('aria-expanded',String(opening));opened=opening?d.id:''
 if(opening&&unread(d)){
@@ -266,6 +267,7 @@ const content=make(row,'div','',null,'excerpt')
 const byline=make(content,'div','',null,'byline')
 make(byline,'strong',d.author?'@'+d.author:'手動暫存')
 if(unread(d))make(byline,'span','NEW',null,'fresh')
+if(priority(d))make(byline,'strong','⚠ 優先查看')
 const badge=make(byline,'span',d.mood==='負面'?'負面':d.mood||'待確認');badge.dataset.tone=d.mood
 make(byline,'small',d.source||'未分類')
 make(content,'div',d.body,null,'preview')
