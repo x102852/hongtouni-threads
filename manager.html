@@ -131,6 +131,26 @@ nav{height:auto;min-height:44px;flex-wrap:wrap}nav button{height:44px;font-size:
 #inboxBar small{margin-right:auto;font-size:13px}
 .byline .fresh{background:#b52f28;color:white;letter-spacing:.06em;font-size:11px}
 .summary .received{display:block;font-size:12px;margin-top:4px;color:#626b79}
+@media screen {
+ #list{background:#eeeff2;padding:14px;display:grid;gap:14px}
+ #list article{--paper:#fff4e4;--edge:#ba7841;--rim:#e2ccb2;background:var(--paper);border:1px solid var(--rim);border-left:5px solid var(--edge);border-radius:13px;overflow:hidden;box-shadow:0 2px 4px #2338500c}
+ #list article:nth-child(even){--paper:#eaf4ff;--edge:#487da9;--rim:#bfd3ea}
+ #list article.hasRemove{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #list article .summary,#list article .full{background:transparent}
+ #list article .summary:hover{background:#ffffff60}
+ #list article .full{grid-column:1/-1;border-top:1px solid var(--rim)}
+ #list article:has(.summary[aria-expanded=true]){outline:2px solid var(--edge);outline-offset:-2px}
+ #list .removePost,#linkReview button{margin-right:14px;background:white;color:#a82b22;border:1px solid #dcaaa3;padding:7px 12px;border-radius:8px;font-size:14px;white-space:nowrap}
+ #list .removePost:hover,#linkReview button:hover{background:#ffebe7}
+ #linkReview{padding:12px 18px;background:#f8f6f2;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+ #linkReview summary{cursor:pointer;font-weight:600}
+ #linkReview button{margin-left:10px}
+}
+@media screen and (max-width:680px){
+ #list{padding:8px;gap:11px}
+ #list .removePost{margin-right:8px;padding:6px 8px}
+ #list article .summary{padding:12px 9px}
+}
 </style>
 <form id="login"><img src="brand-logo.png" alt="紅斗泥草莓大福"><h1>品牌海巡｜登入</h1>
 <label>帳號<input id="account" autocomplete="username" required></label>
@@ -156,8 +176,42 @@ function isOwnThreadReply(d){
  if(owner)return /^@?hong_tou_ni$/i.test(owner.trim())
  return /^\s*(?:正在回[覆復]|回[覆復]給?|Replying to)\s*[:：]?\s*[@＠]\s*hong_tou_ni(?![\w.])/i.test(d.body||'')
 }
+// The connected localhost version supplies its own link checks and recovery list.
+if(typeof togglePost==='undefined'){
+ const key='patrol-hidden-posts-v1'
+ const read=()=>JSON.parse(localStorage.getItem(key)||'{}')
+ let hidden={}
+ try{hidden=read()}catch{}
+ window.isRemoved=d=>Object.hasOwn(hidden,d.id)
+ window.togglePost=d=>{
+  const restore=isRemoved(d)
+  if(!restore&&!confirm('刪除這筆海巡紀錄？只會從此瀏覽器的清單與月報移除，可在「已刪除」還原。雲端共用資料會保留。'))return
+  try{
+   const next=read()
+   if(restore)delete next[d.id]
+   else next[d.id]=Date.now()
+   localStorage.setItem(key,JSON.stringify(next))
+   hidden=next
+  }catch{alert('無法儲存，紀錄未變更。');return}
+  opened=''
+  render()
+ }
+ window.reviewLinks=()=>{
+  let box=el('#linkReview')
+  if(!box){box=document.createElement('details');box.id='linkReview';el('#queue').prepend(box)}
+  const rows=data.filter(isRemoved)
+  box.replaceChildren()
+  make(box,'summary','已刪除 '+rows.length+' 則 · 查看與還原')
+  make(box,'small','僅影響此瀏覽器的清單與月報。雲端共用資料會保留。')
+  for(const d of rows){
+   const line=make(box,'p','@'+d.author+' · '+d.date+' · '+d.body.slice(0,55))
+   make(line,'button','還原',()=>togglePost(d))
+  }
+ }
+ window.addEventListener('storage',e=>{if(e.key===key){hidden=read();render()}})
+}
 function metrics(){
- const visible=data.filter(d=>!isOwnThreadReply(d))
+ const visible = data.filter(d=>!isRemoved(d)&&!isOwnThreadReply(d))
  const picker=el('#month');picker.replaceChildren(new Option('全部月份',''))
  const months=[...new Set(visible.map(d=>d.date.slice(0,7)||'日期未填'))].sort().reverse()
  for(const m of months)picker.add(new Option(m,m))
@@ -239,7 +293,7 @@ function inboxBar(rows){
 
 el('#find').oninput=()=>render()
 el('#overview').onclick=()=>{el('#back').click();window.scrollTo(0,0)}
-function render(){
+function render() {reviewLinks();
 const term=el('#find').value.trim().toLowerCase()
 const scoped=metrics().filter(d=>!term||('@'+(d.author||'')+' '+d.body+' '+(d.note||'')).toLowerCase().includes(term))
 
@@ -275,6 +329,12 @@ const date=make(row,'small',d.date||d.time||'日期未填',null,'when')
 date.title='發文日 '+(d.date||d.time||'未填');date.textContent='發文 '+date.textContent
 if(received(d))make(content,'small','收錄 '+taipei.format(new Date(received(d))),null,'received')
 make(row,'i','⌄',null,'arrow')
+if(d.url&&typeof togglePost==='function'){
+ shell.classList.add('hasRemove')
+ const remove=make(shell,'button','刪除',()=>togglePost(d),'removePost')
+ remove.title='從這個瀏覽器的海巡清單與月報移除，可還原'
+ remove.setAttribute('aria-label','刪除 @'+d.author+' 的海巡紀錄')
+}
 const card=make(shell,'div','',null,'full')
 card.hidden=d.id!==opened
 make(card,'small',states[d.state]+'　·　'+d.time)
@@ -309,7 +369,7 @@ function syncTop(){go.hidden=window.scrollY<280}
 addEventListener('scroll',syncTop,{passive:true});syncTop()
 go.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 const period=el('#period'),baseTitle=document.title
-const eligible=()=>data.filter(d=>d.group==='品牌討論'&&d.origin&&!isOwnThreadReply(d)&&d.date&&d.mood!=='無關')
+const eligible = ()=>data.filter(d=>!isRemoved(d)&&d.group==='品牌討論'&&d.origin&&!isOwnThreadReply(d)&&d.date&&d.mood!=='無關')
 const labels=Object.create(null)
 function showMonthly(){
  const m=period.value,box=el('#reportBody');box.replaceChildren()
@@ -444,7 +504,7 @@ async function sync(){
  el('#error').textContent='';el('#login').hidden=true;el('#app').hidden=false
  el('#msg').textContent=''
  await channels()
- el('#latest').textContent=(member.data.display_name.replace(/\u4e3b\u7ba1/g,'').trim()||'紅斗泥')+' · '+data.length+' 則 · '+new Date().toLocaleTimeString()+' 同步。按「同步紀錄」取得最新變更。'
+ el('#latest').textContent=(member.data.display_name.replace(/\u4e3b\u7ba1/g,'').trim()||'紅斗泥')+' · '+data.filter(d=>!isRemoved(d)).length+' 則 · '+new Date().toLocaleTimeString()+' 同步。按「同步紀錄」取得最新變更。'
  }catch{msg.textContent='同步失敗，請檢查網路或重新登入。'}
  finally{busy=false;el('#queue').inert=false}
 }
