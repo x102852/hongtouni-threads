@@ -176,40 +176,64 @@ function isOwnThreadReply(d){
  if(owner)return /^@?hong_tou_ni$/i.test(owner.trim())
  return /^\s*(?:正在回[覆復]|回[覆復]給?|Replying to)\s*[:：]?\s*[@＠]\s*hong_tou_ni(?![\w.])/i.test(d.body||'')
 }
-// The connected localhost version supplies its own link checks and recovery list.
-if(typeof togglePost==='undefined'){
- const key='patrol-hidden-posts-v1'
- const read=()=>JSON.parse(localStorage.getItem(key)||'{}')
- let hidden={}
- try{hidden=read()}catch{}
- window.isRemoved=d=>Object.hasOwn(hidden,d.id)
- window.togglePost=d=>{
-  const restore=isRemoved(d)
-  if(!restore&&!confirm('刪除這筆海巡紀錄？只會從此瀏覽器的清單與月報移除，可在「已刪除」還原。雲端共用資料會保留。'))return
-  try{
-   const next=read()
-   if(restore)delete next[d.id]
-   else next[d.id]=Date.now()
-   localStorage.setItem(key,JSON.stringify(next))
-   hidden=next
-  }catch{alert('無法儲存，紀錄未變更。');return}
+// Keep the original classification in the versioned field. The shared API
+// allows edits to mood, draft and status only. Never change draft or status here.
+const removedPrefix='已刪除｜'
+const legacyKey='patrol-hidden-posts-v1'
+function priorHidden(){
+ try{return JSON.parse(localStorage.getItem(legacyKey)||'{}')||{}}catch{return {}}
+}
+let legacy=priorHidden()
+const sharedRemoved=d=>d.mood?.startsWith(removedPrefix)===true
+window.isRemoved=d=>sharedRemoved(d)||Object.hasOwn(legacy,d.id)
+function clearLegacy(d){
+ delete legacy[d.id]
+ try{const copy=priorHidden();delete copy[d.id];localStorage.setItem(legacyKey,JSON.stringify(copy))}catch{}
+}
+window.togglePost=async d=>{
+ if(busy)return
+ if(d.dirty){alert('請先儲存這則貼文的修改。');return}
+ const restore=sharedRemoved(d)
+ if(!confirm(restore?'還原這筆紀錄到所有主管的海巡清單與月報？':'從所有主管的海巡清單與月報刪除這筆紀錄？可在「已刪除」還原，不會刪除 Threads 原文。'))return
+ const mood=restore?d.mood.slice(removedPrefix.length):removedPrefix+d.mood
+ busy=true
+ el('#queue').inert=true
+ try{
+  const {data:row,error}=await db.from('patrol_posts').update({mood}).eq('id',d.id).eq('version',d.version).select('version,mood').maybeSingle()
+  if(error||!row||row.mood!==mood){alert('雲端未確認變更，請先按「同步紀錄」核對最新版本。');return}
+  Object.assign(d,{mood,version:row.version})
+  clearLegacy(d)
   opened=''
   render()
- }
- window.reviewLinks=()=>{
-  let box=el('#linkReview')
-  if(!box){box=document.createElement('details');box.id='linkReview';el('#queue').prepend(box)}
-  const rows=data.filter(isRemoved)
-  box.replaceChildren()
-  make(box,'summary','已刪除 '+rows.length+' 則 · 查看與還原')
-  make(box,'small','僅影響此瀏覽器的清單與月報。雲端共用資料會保留。')
-  for(const d of rows){
-   const line=make(box,'p','@'+d.author+' · '+d.date+' · '+d.body.slice(0,55))
-   make(line,'button','還原',()=>togglePost(d))
+  el('#latest').textContent='雲端清單 '+data.filter(p=>!isRemoved(p)).length+' 則 · '+(restore?'已同步還原':'已同步刪除')
+ }catch{alert('連線中斷，請按「同步紀錄」確認結果。')}
+ finally{busy=false;el('#queue').inert=false}
+}
+window.reviewLinks=()=>{
+ let box=el('#linkReview')
+ if(!box){box=document.createElement('details');box.id='linkReview';el('#queue').prepend(box)}
+ const rows=data.filter(sharedRemoved)
+ const local=data.filter(d=>!sharedRemoved(d)&&isRemoved(d))
+ const flagged=typeof linkChecks==='undefined'?[]:data.filter(d=>!isRemoved(d)&&['missing','restricted','redirect'].includes(linkChecks[d.id]?.result))
+ box.replaceChildren()
+ make(box,'summary','已刪除 '+rows.length+' 則 · 查看與還原'+(local.length?' · 僅此瀏覽器 '+local.length+' 則待同步':'')+(flagged.length?' · 原文待確認 '+flagged.length:''))
+ make(box,'small','雲端刪除與還原會同步給所有主管，保留草稿及審核狀態。')
+ for(const d of [...local,...flagged,...rows]){
+  const line=make(box,'p','@'+d.author+' · '+d.date+' · '+d.body.slice(0,55)+'　')
+  if(d.url?.startsWith('https://www.threads.com/')){
+   const a=make(line,'a','查看原文');a.href=d.url;a.target='_blank';a.rel='noreferrer'
+  }
+  if(sharedRemoved(d))make(line,'button','還原',()=>togglePost(d))
+  else if(isRemoved(d)){
+   make(line,'button','同步刪除',()=>togglePost(d))
+   make(line,'button','取消本機刪除',()=>{clearLegacy(d);render()})
+  }else{
+   make(line,'small',linkChecks[d.id].result==='restricted'?'限制查看':'找不到待確認')
+   make(line,'button','刪除',()=>togglePost(d))
   }
  }
- window.addEventListener('storage',e=>{if(e.key===key){hidden=read();render()}})
 }
+window.addEventListener('storage',e=>{if(e.key===legacyKey){legacy=priorHidden();render()}})
 function metrics(){
  const visible = data.filter(d=>!isRemoved(d)&&!isOwnThreadReply(d))
  const picker=el('#month');picker.replaceChildren(new Option('全部月份',''))
@@ -332,7 +356,7 @@ make(row,'i','⌄',null,'arrow')
 if(d.url&&typeof togglePost==='function'){
  shell.classList.add('hasRemove')
  const remove=make(shell,'button','刪除',()=>togglePost(d),'removePost')
- remove.title='從這個瀏覽器的海巡清單與月報移除，可還原'
+ remove.title='同步從所有主管的清單與月報移除，可還原'
  remove.setAttribute('aria-label','刪除 @'+d.author+' 的海巡紀錄')
 }
 const card=make(shell,'div','',null,'full')
@@ -498,6 +522,7 @@ async function sync(){
  if(res.error)throw res.error
  rows.push(...res.data);if(res.data.length<500)break
  }
+ for(const row of rows)if(sharedRemoved(row)&&Object.hasOwn(legacy,row.id))clearLegacy(row)
  await mergeReads(member.data.user_id,rows)
  data=rows.map(d=>({...d,date:d.post_date||'',time:d.post_date||'日期未填',state:states.indexOf(d.status),group:'品牌討論',origin:'雲端',source:d.source||'未分類'}))
  render()
