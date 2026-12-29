@@ -398,11 +398,11 @@ nav button.active,nav button.active:hover{
 #linkReview button:hover{background:#fcedeb}
 #linkReview a{min-height:28px;padding:3px 10px;font-size:12px}
 
-/* Post Cards - Clean SaaS White Cards */
+/* Post Cards - Clean SaaS Single-Column Full-Width Queue */
 #list{
  display:grid;
- grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));
- gap:14px;
+ grid-template-columns:1fr;
+ gap:10px;
 }
 #list article{
  background:var(--surface);
@@ -414,10 +414,14 @@ nav button.active,nav button.active:hover{
 }
 #list article:hover{border-color:var(--line-strong);box-shadow:var(--shadow-md)}
 #list article:has(.summary[aria-expanded=true]){
- grid-column:1/-1;
  border-color:#b8c7f5;
  box-shadow:0 8px 24px rgba(47,87,219,.08);
 }
+#list article:has(.summary:focus-visible){
+ border-color:var(--accent);
+ box-shadow:0 0 0 3px rgba(47,87,219,.12);
+}
+#list .summary:focus-visible{outline:none}
 #list article:only-child:not(:has(.summary)){
  grid-column:1/-1;padding:40px 24px;text-align:center;color:var(--muted);
 }
@@ -494,7 +498,7 @@ nav button.active,nav button.active:hover{
 #list .removePost:hover{background:#fcedeb;border-color:#e2b2ad}
 .full{
  grid-column:1/-1;
- padding:18px 22px 20px;
+ padding:18px 24px 22px 66px;
  background:var(--surface-soft);
  border-top:1px solid var(--line);
 }
