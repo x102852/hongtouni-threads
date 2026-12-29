@@ -256,12 +256,17 @@ main{
 
 /* Tabs (Queue Nav) */
 nav{
+ position:sticky;
+ top:0;
+ z-index:12;
  display:flex;
  align-items:center;
  gap:4px;
+ background:rgba(244,245,248,.92);
+ backdrop-filter:blur(8px);
  border-bottom:1px solid var(--line);
- margin:0 0 18px;
- padding:0;
+ margin:0 0 14px;
+ padding:4px 0 0;
  overflow-x:auto;
  -webkit-overflow-scrolling:touch;
  scrollbar-width:none;
@@ -645,6 +650,10 @@ nav button.active,nav button.active:hover{
  .full .meta{gap:8px}
  .full .row{gap:8px}
  .full .row button{min-height:36px;padding:6px 12px;font-size:13px}
+  nav{top:53px;margin-inline:-16px;padding-inline:16px}
+ #pager{flex-direction:column;align-items:stretch;gap:10px;padding:12px}
+ .pager-info{justify-content:space-between}
+ .pager-ctrl{justify-content:center}
  #monthly{margin:12px;padding:18px 16px}
  #monthly .tools{gap:8px}
  #monthly .tools label{width:100%;display:flex;align-items:center;justify-content:space-between}
@@ -655,6 +664,20 @@ nav button.active,nav button.active:hover{
  .donut-box,.donut{width:72px;height:72px}
  .bar-row{grid-template-columns:52px minmax(0,1fr) 28px 34px;gap:6px}
 }
+
+/* Pagination Bar */
+#pager{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ margin-top:14px;padding:12px 16px;
+ background:var(--surface);border:1px solid var(--line);
+ border-radius:14px;box-shadow:var(--shadow-sm);
+ font-size:13px;color:var(--muted);
+}
+.pager-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pager-info select{min-height:30px;padding:3px 9px;border-radius:999px;font-size:12.5px}
+.pager-ctrl{display:flex;align-items:center;gap:8px}
+.pager-ctrl button{min-height:32px;padding:4px 12px;font-size:12.5px}
+.pager-num{min-width:56px;text-align:center;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 </style>
 <div class="shell">
 <aside class="rail" aria-label="主導覽">
@@ -697,7 +720,7 @@ nav button.active,nav button.active:hover{
    </div>
    <section id="monitor"><strong>公開試用版 · 所有帳號與內容均為虛構</strong><p id="latest" role="status">可模擬匯入、篩選及審核。未連接 Threads，不會發送或同步資料。</p></section>
    <section id="stats"><div class="stats-head"><h2>品牌聲量</h2><label>發文月份 <select id="month"></select></label></div><div id="numbers"></div></section>
-   <section id="queue"><div class="row queueHead"><h2>回覆審核</h2><div class="tools"><select id="scope" aria-label="紀錄分類"><option value="品牌討論">品牌討論</option></select></div></div><div id="selection" aria-live="polite"></div><output role=status id=msg></output><nav></nav><div id=list></div></section>
+   <section id="queue"><div class="row queueHead"><h2>回覆審核</h2><div class="tools"><select id="scope" aria-label="紀錄分類"><option value="品牌討論">品牌討論</option></select></div></div><div id="selection" aria-live="polite"></div><output role=status id=msg></output><nav></nav><div id=list></div><div id="pager" hidden></div></section>
    <small>試用變更只在目前分頁暫存。請勿輸入個人或機密資料。</small>
   </main>
   <section id="monthly" hidden><div class="row tools"><button id="back">← 返回海巡</button><label>報表月份 <select id="period"></select></label><button class="primary" id="printMonthly">列印／另存 PDF</button></div><div id="reportBody"></div></section>
@@ -822,6 +845,28 @@ function metadata(card,d){
 }
 let opened=''
 el('#find').oninput=()=>render()
+let page=1,pageSize=15,pageKey=''
+function renderPager(total,pages){
+ const bar=el('#pager');if(!bar)return
+ bar.replaceChildren()
+ if(!total){bar.hidden=true;return}
+ bar.hidden=false
+ const start=(page-1)*pageSize+1,end=Math.min(total,page*pageSize)
+ const info=make(bar,'div','',null,'pager-info')
+ make(info,'span','第 '+start+'–'+end+' 則，共 '+total+' 則')
+ const sel=make(info,'select','')
+ sel.setAttribute('aria-label','每頁顯示筆數')
+ for(const n of [15,30,50])sel.add(new Option(n+' 則 / 頁',String(n)))
+ sel.value=String(pageSize)
+ sel.onchange=()=>{pageSize=Number(sel.value)||15;page=1;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}
+ if(pages<=1)return
+ const ctrl=make(bar,'div','',null,'pager-ctrl')
+ const prev=make(ctrl,'button','‹ 上一頁',()=>{if(page>1){page--;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}})
+ prev.disabled=page<=1
+ make(ctrl,'span',page+' / '+pages,null,'pager-num')
+ const next=make(ctrl,'button','下一頁 ›',()=>{if(page<pages){page++;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}})
+ next.disabled=page>=pages
+}
 el('#overview').onclick=()=>{el('#back').click();window.scrollTo(0,0)}
 el('#railTop')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}))
 const todayEl=el('#todayLabel')
@@ -833,7 +878,12 @@ const rows=metrics().filter(d=>!term||('@'+(d.author||'')+' '+d.body+' '+(d.note
 
 let nav=el('nav'),list=el('#list');nav.replaceChildren();list.replaceChildren()
 states.forEach((s,i)=>make(nav,'button',s+' '+rows.filter(d=>i===3||d.state===i).length,()=>{filter=i;render()},filter===i?'active':''))
-for(const d of rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>(b.mood==='負面')-(a.mood==='負面'))){
+const sorted=rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>(b.mood==='負面')-(a.mood==='負面'))
+const nextKey=[filter,term,month,moodFilter,el('#scope').value,pageSize].join('|')
+if(nextKey!==pageKey){page=1;pageKey=nextKey}
+const totalPages=Math.max(1,Math.ceil(sorted.length/pageSize))
+if(page>totalPages)page=totalPages
+for(const d of sorted.slice((page-1)*pageSize,page*pageSize)){
 const shell=make(list,'article','')
 const row=make(shell,'button','',()=>{const opening=card.hidden;card.hidden=!opening;row.setAttribute('aria-expanded',String(opening));opened=opening?d.id:''},'summary')
 row.setAttribute('aria-expanded',String(d.id===opened))
@@ -860,6 +910,7 @@ function change(i){if(i===1&&!d.draft.trim()){area.focus();return}d.state=i;if(s
 if(!d.state){make(bar,'button','略過',()=>change(2));make(bar,'button','確認草稿',()=>change(1),'primary')}else make(bar,'button','退回待審',()=>change(0))
 }
 if(!list.children.length)make(list,'article','目前沒有這類紀錄。')
+renderPager(sorted.length,totalPages)
 }
 const go=el('#goTop')
 function syncTop(){go.hidden=window.scrollY<280}
