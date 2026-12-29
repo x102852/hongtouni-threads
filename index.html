@@ -424,7 +424,7 @@ nav button.active,nav button.active:hover{
 #list article.hasRemove{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
 #list .summary{
  display:grid;
- grid-template-columns:36px minmax(0,1fr) auto 16px;
+ grid-template-columns:36px minmax(0,1fr) auto 26px;
  gap:12px;
  width:100%;
  padding:16px 18px;
@@ -468,8 +468,25 @@ nav button.active,nav button.active:hover{
 }
 .summary .received{display:block;font-size:11.5px;margin-top:7px;color:var(--subtle)}
 .when{font-size:11.5px;color:var(--subtle);white-space:nowrap;padding-top:2px;font-variant-numeric:tabular-nums}
-.arrow{font:16px Arial;color:var(--subtle);font-style:normal;transition:transform .16s;padding-top:1px}
-.summary[aria-expanded=true] .arrow{transform:rotate(180deg)}
+.arrow{
+ display:grid;place-items:center;
+ width:26px;height:26px;flex:none;
+ border-radius:999px;
+ color:#8b929e;font-style:normal;font-size:0;
+ transition:background .16s,color .16s;
+}
+.arrow::before{
+ content:'';
+ width:7px;height:7px;
+ border-right:1.8px solid currentColor;
+ border-bottom:1.8px solid currentColor;
+ border-radius:1px;
+ transform:translateY(-1.5px) rotate(45deg);
+ transition:transform .2s cubic-bezier(.22,.61,.36,1);
+}
+#list .summary:hover .arrow{background:#f1f3f8;color:#374151}
+.summary[aria-expanded=true] .arrow{background:#eef2ff;color:var(--accent)}
+.summary[aria-expanded=true] .arrow::before{transform:translateY(1.5px) rotate(-135deg)}
 #list .removePost{
  margin:14px 14px 0 0;min-height:30px;padding:4px 10px;
  font-size:12px;background:#fff;color:#b43b34;border:1px solid #eed2cf;
@@ -615,7 +632,7 @@ nav button.active,nav button.active:hover{
  #inboxBar small{width:100%;margin-right:0;order:3}
  #list{grid-template-columns:1fr;gap:10px}
  #list article.hasRemove{grid-template-columns:minmax(0,1fr) auto}
- #list .summary{grid-template-columns:minmax(0,1fr) 16px;gap:6px;padding:14px 12px 14px 14px}
+ #list .summary{grid-template-columns:minmax(0,1fr) 26px;gap:6px;padding:14px 12px 14px 14px}
  .avatar,.when{display:none}
  .arrow{grid-area:1/2}
  .byline{gap:6px}
@@ -827,7 +844,7 @@ make(byline,'small',d.source||'未分類')
 make(content,'div',d.body,null,'preview')
 const date=make(row,'small',d.date||d.time||'日期未填',null,'when')
 date.title=d.time||''
-make(row,'i','⌄',null,'arrow')
+make(row,'i','',null,'arrow')
 const card=make(shell,'div','',null,'full')
 card.hidden=d.id!==opened
 make(card,'small',states[d.state]+'　·　'+d.time)
