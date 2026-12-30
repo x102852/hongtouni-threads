@@ -665,19 +665,38 @@ nav button.active,nav button.active:hover{
  .bar-row{grid-template-columns:52px minmax(0,1fr) 28px 34px;gap:6px}
 }
 
+/* Quick Mood Buttons & Batch Selection */
+.mood-quick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.mood-quick small{font-size:12px;color:var(--muted);margin-right:2px}
+.mood-quick button{min-height:28px;padding:3px 10px;font-size:12px}
+.mood-quick button.active{background:var(--bg-t,var(--accent-soft));border-color:var(--c,var(--accent));color:var(--c,var(--accent));font-weight:700}
+.pick-box{width:16px;height:16px;margin:18px 0 0 14px;cursor:pointer;accent-color:var(--accent);flex:none}
+#list article.hasPick{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start}
+#list article.hasPick>.full{grid-column:1/-1}
+#batchBar{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+ padding:8px 14px;margin-bottom:10px;
+ background:var(--accent-soft);border:1px solid #c7d2fe;border-radius:12px;
+ font-size:12.5px;color:var(--accent);font-weight:600;
+}
+#batchBar button{min-height:28px;padding:3px 10px;font-size:12px}
+#sortBy{height:34px;border-radius:999px;padding:0 12px;font-size:12.5px}
 /* Pagination Bar */
-#pager{
+.pager-bar{
  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
- margin-top:14px;padding:12px 16px;
+ margin:10px 0 14px;padding:10px 16px;
  background:var(--surface);border:1px solid var(--line);
  border-radius:14px;box-shadow:var(--shadow-sm);
  font-size:13px;color:var(--muted);
 }
+#pagerTop{margin:0 0 10px;padding:8px 14px}
 .pager-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pager-info select{min-height:30px;padding:3px 9px;border-radius:999px;font-size:12.5px}
-.pager-ctrl{display:flex;align-items:center;gap:8px}
+.pager-ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pager-ctrl button{min-height:32px;padding:4px 12px;font-size:12.5px}
-.pager-num{min-width:56px;text-align:center;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.pager-ctrl button.pager-page{min-width:32px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.pager-ctrl button.pager-page.active{background:var(--dark);border-color:var(--dark);color:#fff}
+.pager-dots{padding:0 2px;color:var(--subtle);font-size:12.5px}
 </style>
 <form id="login"><img src="brand-logo.png" alt="紅斗泥草莓大福"><h1>品牌海巡｜登入</h1>
 <label>帳號<input id="account" autocomplete="username" required></label>
@@ -710,7 +729,6 @@ nav button.active,nav button.active:hover{
       <input id="find" type="search" placeholder="搜尋帳號或內文…" aria-label="搜尋帳號或內文">
       <span class="kbd">Ctrl K</span>
      </div>
-     <div class="user-avatar" title="紅斗泥">紅</div>
     </div>
    </div>
   </header>
@@ -724,8 +742,7 @@ nav button.active,nav button.active:hover{
    </div>
    <section id="monitor"><strong>共用紀錄</strong><div id="sources" role="status"></div><label class="replyOption"><input type="checkbox" id="includeReplies"> 納入直接回覆品牌的留言（含月報）</label><p id="latest" role="status"></p></section>
    <section id="stats"><div class="stats-head"><h2>品牌聲量</h2><label>發文月份 <select id="month"></select></label></div><div id="numbers"></div></section>
-   <section id="queue"><div class="row queueHead"><h2>回覆審核</h2><div class="tools"><select id="scope" aria-label="紀錄分類"><option value="品牌討論">品牌討論</option></select></div></div><div id="selection" aria-live="polite"></div><output role=status id=msg></output><nav></nav><div id=list></div><div id="pager" hidden></div></section>
-   <small>修改後請儲存。確認草稿不會發送到 Threads。</small>
+   <section id="queue"><div class="row queueHead"><h2>回覆審核</h2><div class="tools"><span id="scopeCount" style="font-size:13px;color:var(--muted);font-weight:600"></span><select id="sortBy" aria-label="排序方式"><option value="priority">負面優先</option><option value="collected">最新收錄</option><option value="date">最新發文</option></select></div></div><div id="selection" aria-live="polite"></div><output role=status id=msg></output><nav></nav><div id="batchBar" hidden></div><div id="pagerTop" class="pager-bar" hidden></div><div id=list></div><div id="pager" class="pager-bar" hidden></div></section>
   </main>
   <section id="monthly" hidden><div class="row tools"><button id="back">← 返回海巡</button><label>報表月份 <select id="period"></select></label><button class="primary" id="printMonthly">列印／另存 PDF</button></div><div id="reportBody"></div></section>
  </div>
@@ -763,7 +780,8 @@ window.togglePost=async d=>{
  if(d.dirty){alert('請先儲存這則貼文的修改。');return}
  const restore=sharedRemoved(d)
  if(!confirm(restore?'還原這筆紀錄到所有主管的海巡清單與月報？':'從所有主管的海巡清單與月報刪除這筆紀錄？可在「已刪除」還原，不會刪除 Threads 原文。'))return
- const mood=restore?d.mood.slice(removedPrefix.length):removedPrefix+d.mood
+ const baseMood=(d.mood||'待確認').replace(new RegExp('^(?:'+removedPrefix+')+'),'')
+ const mood=restore?(baseMood||'待確認'):removedPrefix+(baseMood||'待確認')
  busy=true
  el('#queue').inert=true
  try{
@@ -808,7 +826,7 @@ function metrics(){
  const months=[...new Set(visible.map(d=>d.date.slice(0,7)||'日期未填'))].sort().reverse()
  for(const m of months)picker.add(new Option(m,m))
  if(!months.includes(month))month=''
- picker.value=month;picker.onchange=()=>{month=picker.value;filter=3;render()}
+ picker.value=month;picker.onchange=()=>{month=picker.value;moodFilter='';opened='';filter=3;render()}
  const pool=visible.filter(d=>!month||(d.date.slice(0,7)||'日期未填')===month)
  const rows=pool.filter(d=>(d.group||'品牌討論')==='品牌討論')
  const ok=rows.filter(d=>!['無關','待確認'].includes(d.mood))
@@ -829,7 +847,7 @@ function metrics(){
  const dMeta=make(dWrap,'div','',null,'donut-meta')
  make(dMeta,'div',String(ok.length)+' 則',null,'kpi-big')
  make(dMeta,'span','正面評價 '+counts[0]+' 則'+(ok.length?'（佔 '+posPct+'%）':''))
- const clr=make(donutCard,'button','查看相關提及',()=>{moodFilter=moodFilter==='相關提及'?'':'相關提及';el('#scope').value='品牌討論';filter=3;render()})
+ const clr=make(donutCard,'button','查看相關提及',()=>{moodFilter=moodFilter==='相關提及'?'':'相關提及';filter=3;render()})
  clr.setAttribute('aria-pressed',String(moodFilter==='相關提及'))
  clr.style.cssText='align-self:flex-start;min-height:28px;padding:3px 11px;font-size:12px'+(moodFilter==='相關提及'?';background:#eef2ff;border-color:#c7d2fe;color:#2f57db':'')
 
@@ -840,7 +858,7 @@ function metrics(){
   const pct=denom?Math.round(cnt*1000/denom)/10:0
   const btn=make(bars,'button','',()=>{
    moodFilter=moodFilter===name?'':name
-   el('#scope').value='品牌討論';filter=3;render()
+   filter=3;render()
   },'bar-row')
   btn.dataset.tone=name
   btn.setAttribute('aria-pressed',String(moodFilter===name))
@@ -853,27 +871,27 @@ function metrics(){
  })
 
  const srcCard=make(root,'div','',null,'kpi-card source-card')
- const sHead=make(srcCard,'div','',null,'kpi-title');make(sHead,'b','來源與範圍');make(sHead,'small','不含無關紀錄')
+ const sHead=make(srcCard,'div','',null,'kpi-title');make(sHead,'b','統計範圍');make(sHead,'small','不含無關紀錄')
  const sGrid=make(srcCard,'div','',null,'source-grid')
- for(const k of ['貼文','留言','未分類']){
+ for(const [label,num] of [['已確認',ok.length],['待確認',counts[3]],['已排除',counts[4]]]){
   const p=make(sGrid,'div','',null,'source-pill')
-  make(p,'small',k);make(p,'b',String(ok.filter(d=>d.source===k).length))
+  make(p,'small',label);make(p,'b',String(num))
  }
- make(srcCard,'div','已排除無關 '+counts[4]+' 則 · 待確認 '+counts[3]+' 則（不計入比例）',null,'kpi-foot')
+ make(srcCard,'div','待確認與已排除無關不計入好評率',null,'kpi-foot')
  const strip=make(srcCard,'div','',null,'strip')
  for(const idx of [0,1,2,5])if(counts[idx]){const piece=make(strip,'i','');piece.style.flex=counts[idx];piece.title=moods[idx]+' '+counts[idx];piece.dataset.tone=moods[idx]}
- const picker2=el('#scope')
- for(const o of picker2.options)o.textContent=o.value+' '+pool.filter(d=>(d.group||'品牌討論')===o.value).length
- picker2.onchange=()=>{moodFilter='';filter=3;render()}
+ const sc=el('#scopeCount')
+ if(sc)sc.textContent='品牌討論 · '+rows.length+' 則'
  const info=el('#selection');info.replaceChildren()
+ const term=el('#find').value.trim()
  if(moodFilter){
  const selected=moodFilter==='相關提及'?ok:rows.filter(d=>d.mood===moodFilter)
- info.textContent='篩選中 · '+moodFilter+' '+selected.length+' 則'
+ info.textContent='篩選中 · '+moodFilter+' '+selected.length+' 則'+(term?'（上方統計仍為所選月份全體）':'')
  make(info,'button','清除篩選',()=>{moodFilter='';filter=3;render()})
  return selected
  }
- info.textContent=''
- return pool.filter(d=>(d.group||'品牌討論')===picker2.value)
+ info.textContent=term?'搜尋「'+term+'」（上方統計仍為所選月份全體）':''
+ return rows
 }
 function metadata(card,d){
  const line=make(card,'div','',null,'meta')
@@ -881,8 +899,7 @@ function metadata(card,d){
  const sel=make(make(line,'label','情緒 '),'select','')
  moods.forEach(c=>sel.add(new Option(c,c)));sel.value=d.mood
  sel.onchange=()=>{d.mood=sel.value;mark(d)}
- const a=make(line,'a','查看原文')
- if(d.url.startsWith('https://www.threads.com/')){a.href=d.url;a.target='_blank';a.rel='noopener noreferrer'}
+ if(d.url?.startsWith('https://www.threads.com/')){const a=make(line,'a','查看原文');a.href=d.url;a.target='_blank';a.rel='noopener noreferrer'}
 }
 let opened='',onlyNew=false
 let inboxKey='patrol-read-v1',readMode='已讀僅存於此瀏覽器'
@@ -916,28 +933,92 @@ function inboxBar(rows){
  all.disabled=!pending.length
 }
 
-el('#find').oninput=()=>render()
-let page=1,pageSize=15,pageKey=''
-function renderPager(total,pages){
- const bar=el('#pager');if(!bar)return
+let findTimer=null
+el('#find').oninput=()=>{clearTimeout(findTimer);findTimer=setTimeout(()=>render(),200)}
+let page=1,pageKey='',sortMode='priority'
+let pageSize=15
+try{const savedSize=Number(localStorage.getItem('patrol-page-size'));if([15,30,50].includes(savedSize))pageSize=savedSize}catch{}
+const selectedIds=new Set()
+el('#sortBy').onchange=()=>{sortMode=el('#sortBy').value;page=1;opened='';render()}
+function fillPager(bar,total,pages,compact){
+ if(!bar)return
  bar.replaceChildren()
  if(!total){bar.hidden=true;return}
+ if(compact&&pages<=1){bar.hidden=true;return}
  bar.hidden=false
  const start=(page-1)*pageSize+1,end=Math.min(total,page*pageSize)
  const info=make(bar,'div','',null,'pager-info')
  make(info,'span','第 '+start+'–'+end+' 則，共 '+total+' 則')
- const sel=make(info,'select','')
- sel.setAttribute('aria-label','每頁顯示筆數')
- for(const n of [15,30,50])sel.add(new Option(n+' 則 / 頁',String(n)))
- sel.value=String(pageSize)
- sel.onchange=()=>{pageSize=Number(sel.value)||15;page=1;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}
+ if(!compact){
+  const sel=make(info,'select','')
+  sel.setAttribute('aria-label','每頁顯示筆數')
+  for(const n of [15,30,50])sel.add(new Option(n+' 則 / 頁',String(n)))
+  sel.value=String(pageSize)
+  sel.onchange=()=>{
+   pageSize=Number(sel.value)||15;try{localStorage.setItem('patrol-page-size',String(pageSize))}catch{}
+   page=1;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})
+  }
+ }
  if(pages<=1)return
  const ctrl=make(bar,'div','',null,'pager-ctrl')
- const prev=make(ctrl,'button','‹ 上一頁',()=>{if(page>1){page--;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}})
+ const goPage=n=>{if(n<1||n>pages||n===page)return;page=n;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}
+ const prev=make(ctrl,'button','‹ 上一頁',()=>goPage(page-1))
  prev.disabled=page<=1
- make(ctrl,'span',page+' / '+pages,null,'pager-num')
- const next=make(ctrl,'button','下一頁 ›',()=>{if(page<pages){page++;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}})
+ const nums=[]
+ for(let i=1;i<=pages;i++){
+  if(pages<=7||i===1||i===pages||Math.abs(i-page)<=1)nums.push(i)
+  else if(nums[nums.length-1]!=='…')nums.push('…')
+ }
+ for(const n of nums){
+  if(n==='…'){make(ctrl,'span','…',null,'pager-dots');continue}
+  const b=make(ctrl,'button',String(n),()=>goPage(n),'pager-page'+(n===page?' active':''))
+  b.setAttribute('aria-label','第 '+n+' 頁')
+  if(n===page)b.setAttribute('aria-current','page')
+ }
+ const next=make(ctrl,'button','下一頁 ›',()=>goPage(page+1))
  next.disabled=page>=pages
+}
+function renderPager(total,pages){
+ fillPager(el('#pagerTop'),total,pages,true)
+ fillPager(el('#pager'),total,pages,false)
+}
+async function batchUpdate(patch,label,pageRows){
+ if(busy)return
+ const targets=data.filter(d=>selectedIds.has(d.id)&&!isRemoved(d))
+ if(!targets.length)return
+ if(!confirm('確定將已勾選的 '+targets.length+' 則批次「'+label+'」？'))return
+ busy=true;el('#queue').inert=true
+ let okCount=0,failCount=0
+ try{
+  for(const d of targets){
+   const payload={draft:d.draft,mood:patch.mood??d.mood,status:patch.status??states[d.state]}
+   const {data:row,error}=await db.from('patrol_posts').update(payload).eq('id',d.id).eq('version',d.version).select('version').maybeSingle()
+   if(error||!row){failCount++;continue}
+   Object.assign(d,{version:row.version,mood:payload.mood,state:states.indexOf(payload.status),dirty:false})
+   selectedIds.delete(d.id);okCount++
+  }
+  el('#msg').textContent='批次'+label+'完成：成功 '+okCount+' 則'+(failCount?'，失敗／版本衝突 '+failCount+' 則':'')
+ }finally{busy=false;el('#queue').inert=false;render()}
+}
+function renderBatchBar(pageRows){
+ const bar=el('#batchBar');if(!bar)return
+ bar.replaceChildren()
+ const validIds=new Set(data.filter(d=>!isRemoved(d)).map(d=>d.id))
+ for(const id of [...selectedIds])if(!validIds.has(id))selectedIds.delete(id)
+ const count=selectedIds.size
+ const allOnPage=pageRows.length>0&&pageRows.every(d=>selectedIds.has(d.id))
+ if(!count&&!pageRows.length){bar.hidden=true;return}
+ bar.hidden=!count
+ if(!count)return
+ make(bar,'span','已勾選 '+count+' 則')
+ make(bar,'button',allOnPage?'取消本頁全選':'全選本頁',()=>{
+  if(allOnPage)for(const d of pageRows)selectedIds.delete(d.id)
+  else for(const d of pageRows)selectedIds.add(d.id)
+  render()
+ })
+ make(bar,'button','批次略過',()=>batchUpdate({status:'已略過'},'略過',pageRows))
+ make(bar,'button','批次標為無關',()=>batchUpdate({mood:'無關',status:'已略過'},'標為無關',pageRows))
+ make(bar,'button','清除勾選',()=>{selectedIds.clear();render()})
 }
 el('#overview').onclick=()=>{el('#back').click();window.scrollTo(0,0)}
 el('#railTop')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}))
@@ -956,13 +1037,25 @@ const rows=onlyNew?scoped.filter(d=>unread(d)||d.id===opened):scoped
 let nav=el('nav'),list=el('#list');nav.replaceChildren();list.replaceChildren()
 states.forEach((s,i)=>make(nav,'button',s+' '+rows.filter(d=>i===3||d.state===i).length,()=>{filter=i;render()},filter===i?'active':''))
 const priority=d=>d.state===0&&['負面','褒貶都有'].includes(d.mood)?1:0
-const sorted=rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>priority(b)-priority(a)||(Date.parse(received(b))||0)-(Date.parse(received(a))||0)||(b.mood==='負面')-(a.mood==='負面'))
-const nextKey=[filter,term,month,moodFilter,el('#scope').value,onlyNew,pageSize].join('|')
+const sorted=rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>{
+ if(sortMode==='date')return (b.date||'').localeCompare(a.date||'')||(Date.parse(received(b))||0)-(Date.parse(received(a))||0)
+ if(sortMode==='collected')return (Date.parse(received(b))||0)-(Date.parse(received(a))||0)
+ return priority(b)-priority(a)||(Date.parse(received(b))||0)-(Date.parse(received(a))||0)||(b.mood==='負面')-(a.mood==='負面')
+})
+const nextKey=[filter,term,month,moodFilter,onlyNew,pageSize,sortMode].join('|')
 if(nextKey!==pageKey){page=1;pageKey=nextKey}
 const totalPages=Math.max(1,Math.ceil(sorted.length/pageSize))
 if(page>totalPages)page=totalPages
-for(const d of sorted.slice((page-1)*pageSize,page*pageSize)){
+const pageRows=sorted.slice((page-1)*pageSize,page*pageSize)
+renderBatchBar(pageRows)
+for(const d of pageRows){
 const shell=make(list,'article','')
+shell.classList.add('hasPick')
+const pick=document.createElement('input')
+pick.type='checkbox';pick.className='pick-box';pick.checked=selectedIds.has(d.id)
+pick.setAttribute('aria-label','勾選 @'+(d.author||''))
+pick.onchange=()=>{if(pick.checked)selectedIds.add(d.id);else selectedIds.delete(d.id);renderBatchBar(pageRows)}
+shell.append(pick)
 const row=make(shell,'button','',()=>{const opening=card.hidden;card.hidden=!opening;row.setAttribute('aria-expanded',String(opening));opened=opening?d.id:''
 if(opening&&unread(d)){
  inbox[d.id]={at:received(d),read:true};persistInbox();pushReads([d])
@@ -979,7 +1072,6 @@ make(byline,'strong',d.author?'@'+d.author:'手動暫存')
 if(unread(d))make(byline,'span','NEW',null,'fresh')
 if(priority(d))make(byline,'strong','⚠ 優先查看',null,'warn-tag')
 const badge=make(byline,'span',d.mood==='負面'?'負面':d.mood||'待確認');badge.dataset.tone=d.mood
-make(byline,'small',d.source||'未分類')
 make(content,'div',d.body,null,'preview')
 const date=make(row,'small',d.date||d.time||'日期未填',null,'when')
 date.title='發文日 '+(d.date||d.time||'未填');date.textContent='發文 '+date.textContent
@@ -995,6 +1087,26 @@ const card=make(shell,'div','',null,'full')
 card.hidden=d.id!==opened
 make(card,'small',states[d.state]+'　·　'+d.time)
 make(card,'h2',d.body);
+const quick=make(card,'div','',null,'mood-quick')
+make(quick,'small','一鍵情緒：')
+const moodIcons={'正面':'😊','中性':'😐','負面':'😞','待確認':'🤔','無關':'🚫','褒貶都有':'⚖️'}
+for(const m of moods){
+ const qb=make(quick,'button',(moodIcons[m]?moodIcons[m]+' ':'')+m,async()=>{
+  if(busy||d.mood===m)return
+  busy=true;el('#queue').inert=true
+  feedback.textContent='儲存情緒中…'
+  try{
+   const {data:row,error}=await db.from('patrol_posts').update({draft:d.draft,mood:m,status:states[d.state]}).eq('id',d.id).eq('version',d.version).select('version').maybeSingle()
+   if(error)throw error
+   if(!row){feedback.textContent='版本已變更或權限已失效，請先同步。';return}
+   Object.assign(d,{mood:m,version:row.version,dirty:false})
+   el('#msg').textContent='已更新情緒為「'+m+'」'
+   render()
+  }catch{feedback.textContent='儲存失敗，請檢查連線。'}
+  finally{busy=false;el('#queue').inert=false}
+ },d.mood===m?'active':'')
+ qb.dataset.tone=m
+}
 metadata(card,d);let area=make(make(card,'label',' 回覆草稿'),'textarea','');area.value=d.draft;area.readOnly=d.state!==0
 area.oninput=()=>{d.draft=area.value;mark(d)}
 let bar=make(card,'div','',null,'row')
@@ -1040,19 +1152,29 @@ function showMonthly(){
  const types=['正面','中性','負面','褒貶都有']
  const count=(a,k,v)=>a.filter(x=>x[k]===v).length
  const tally=a=>types.map(k=>k+' '+count(a,'mood',k)).join('　')
- const link=(node,d)=>make(node,'small','@'+d.author)
+ const link=(node,d)=>{if(d.url?.startsWith('https://www.threads.com/')){const a=make(node,'a','@'+d.author);a.href=d.url;a.target='_blank';a.rel='noopener noreferrer'}else make(node,'small','@'+d.author)}
  const group=(key)=>{const g=new Map();for(const d of now)for(const v of key(d)){if(!g.has(v))g.set(v,[]);g.get(v).push(d)}return [...g].sort((a,b)=>b[1].length-a[1].length)}
  make(box,'h1','紅斗泥｜Threads 月報　'+m)
  note('依已同步的品牌討論統計。'+(el('#includeReplies').checked?'含直接回覆品牌的留言。':'不含直接回覆品牌的留言。')+'')
  const banner=make(box,'div','',null,'reportHead')
  make(banner,'b','相關提及 '+n+' 則')
- make(banner,'p',['貼文','留言','未分類'].map(k=>k+' '+count(now,'source',k)).join('　')+'　｜　待確認 '+waiting+'（另列）')
+ make(banner,'p','待確認 '+waiting+' 則（另列，不計入評價比例）')
  line(at(rows,prev).length?'上月 '+prev+' 收錄 '+last.length+' 則相關提及，本月較上月'+(n===last.length?'持平':(n>last.length?'增加':'減少')+Math.abs(n-last.length)+' 則')+'。':'上月無收錄資料，無法比較。')
  if(!n){line('本月沒有已確認的相關提及，暫無法分析。');return}
  const days=group(d=>[d.date.slice(5)]),peak=days.filter(x=>x[1].length===days[0][1].length)
  line('討論最多的日期　'+peak.map(x=>x[0]).join('、')+'（每日 '+peak[0][1].length+' 則）')
  head('評價分布')
  line(types.map(k=>{let c=count(now,'mood',k);return k+' '+c+'（'+(100*c/n).toFixed(1)+'%）'}).join('　'))
+ const placeRules=[['鹽埕',/鹽埕/],['文信／瑞豐',/文信|瑞豐/],['漢神巨蛋',/漢神巨蛋|巨蛋/],['左營新光',/左營|新光三越/],['屏東太平洋',/屏東|太平洋/],['高雄（未指定門市）',/高雄/]]
+ const flavorRules=[['草莓大福',/草莓/],['紅豆',/紅豆/],['奶酥',/奶酥/],['抹茶',/抹茶/],['葡萄',/葡萄/],['芋頭',/芋頭/],['巧克力／可可',/巧克力|可可/],['水果大福',/水果/],['禮盒',/禮盒/]]
+ const detect=(text,rules)=>{const hits=rules.filter(([,re])=>re.test(text)).map(([k])=>k);return hits.length?hits:[]}
+ head('門市與地點（關鍵字統計）')
+ const places=group(d=>{if(labels[d.id]?.[0])return [labels[d.id][0]];const h=detect(d.body||'',placeRules);return h.length?h:['未提及門市／地點']})
+ for(const [name,a] of places)line(name+' · '+a.length+' 則　'+tally(a))
+ head('口味與品項（關鍵字統計）')
+ const flavors=group(d=>{if(labels[d.id]?.[1])return labels[d.id][1].split('、');const h=detect(d.body||'',flavorRules);return h.length?h:['未指定口味']})
+ for(const [name,a] of flavors)line(name+' · '+a.length+' 則　'+tally(a))
+ note('同一則可能同時提及多個門市或口味。關鍵字為自動統計，供每月快速參考。')
  head('顧客意見與改善追蹤')
  const issues=now.filter(d=>['負面','褒貶都有'].includes(d.mood))
  if(!issues.length)line('本月收錄中沒有負面或褒貶都有的紀錄。')
@@ -1069,8 +1191,8 @@ el('#openReport').onclick=()=>{
 period.onchange=showMonthly
 el('#back').onclick=()=>{el('main').hidden=false;el('#monthly').hidden=true;document.body.classList.remove('reporting');document.title=baseTitle;scrollTo(0,0)}
 el('#printMonthly').onclick=()=>window.print()
-﻿
-﻿const sessionKey='htn-manager-session',untilKey=sessionKey+'-until'
+
+const sessionKey='htn-manager-session',untilKey=sessionKey+'-until'
 let tabStore=null
 try{sessionStorage.setItem('htn-check','1');sessionStorage.removeItem('htn-check');tabStore=sessionStorage}catch{}
 function clearTab(){
@@ -1134,8 +1256,9 @@ async function channels(){
  for(const item of res.data){
  const stamp=new Date(item.checked_at)
  if(item.message==='尚未配置雲端排程'){make(panel,'div','Threads ｜ 雲端排程未啟用');continue}
+ if(item.channel==='Threads'&&item.message.includes('公開搜尋權限待確認')){make(panel,'div','Threads ｜ 雲端 API 待開通搜尋權限（暫由本機海巡同步）');continue}
  const lag=Date.now()-stamp.getTime()>(item.channel==='Opera'?50:80)*60000?' · 連線狀態已過期':''
- make(panel,'div',item.channel+' ｜ '+(item.channel==='Opera'?'上傳連線紀錄（搜尋結果請見本機）':item.message)+' · 新增 '+item.added+' 則 · '+stamp.toLocaleString('zh-TW')+lag)
+ make(panel,'div',item.channel+' ｜ '+(item.channel==='Opera'?'上傳連線正常':item.message)+' · 新增 '+item.added+' 則 · '+stamp.toLocaleString('zh-TW')+lag)
  }
  if(!res.data.some(r=>r.channel==='Opera'))make(panel,'div','Opera ｜ 尚無上傳紀錄')
  }catch{panel.textContent='尚未取得收集狀態，仍可審核既有紀錄。'}
@@ -1157,7 +1280,7 @@ async function sync(){
  }
  for(const row of rows)if(sharedRemoved(row)&&Object.hasOwn(legacy,row.id))clearLegacy(row)
  await mergeReads(member.data.user_id,rows)
- data=rows.map(d=>({...d,date:d.post_date||'',time:d.post_date||'日期未填',state:states.indexOf(d.status),group:'品牌討論',origin:'雲端',source:d.source||'未分類'}))
+ data=rows.map(d=>{const s=states.indexOf(d.status);return {...d,date:d.post_date||'',time:d.post_date||'日期未填',state:s>=0?s:0,group:'品牌討論',origin:'雲端',source:d.source||'未分類'}})
  render()
  el('#error').textContent='';el('#login').hidden=true;el('#app').hidden=false
  el('#msg').textContent=''
@@ -1180,7 +1303,9 @@ el('#login').onsubmit=async e=>{
 }
 el('#runNow').onclick=sync
 setInterval(()=>{
- if(!document.hidden&&!el('#app').hidden&&!busy&&!dirty()&&el('#monthly').hidden&&!el('#queue').querySelector('.full:not([hidden])')&&!el('#queue').contains(document.activeElement))sync()
+ const active=document.activeElement
+ const editing=active&&el('#queue').contains(active)&&['INPUT','TEXTAREA','SELECT'].includes(active.tagName)
+ if(!document.hidden&&!el('#app').hidden&&!busy&&!dirty()&&el('#monthly').hidden&&!el('#queue').querySelector('.full:not([hidden])')&&!editing)sync()
 },120000)
 el('#resetDemo').onclick=async()=>{
  if(busy||dirty()&&!confirm('捨棄未儲存的修改並登出？'))return

@@ -675,9 +675,11 @@ nav button.active,nav button.active:hover{
 }
 .pager-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pager-info select{min-height:30px;padding:3px 9px;border-radius:999px;font-size:12.5px}
-.pager-ctrl{display:flex;align-items:center;gap:8px}
+.pager-ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pager-ctrl button{min-height:32px;padding:4px 12px;font-size:12.5px}
-.pager-num{min-width:56px;text-align:center;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.pager-ctrl button.pager-page{min-width:32px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.pager-ctrl button.pager-page.active{background:var(--dark);border-color:var(--dark);color:#fff}
+.pager-dots{padding:0 2px;color:var(--subtle);font-size:12.5px}
 </style>
 <div class="shell">
 <aside class="rail" aria-label="主導覽">
@@ -811,13 +813,13 @@ function metrics(){
  })
 
  const srcCard=make(root,'div','',null,'kpi-card source-card')
- const sHead=make(srcCard,'div','',null,'kpi-title');make(sHead,'b','來源與範圍');make(sHead,'small','不含無關紀錄')
+ const sHead=make(srcCard,'div','',null,'kpi-title');make(sHead,'b','統計範圍');make(sHead,'small','不含無關紀錄')
  const sGrid=make(srcCard,'div','',null,'source-grid')
- for(const k of ['貼文','留言','未分類']){
+ for(const [label,num] of [['已確認',ok.length],['待確認',counts[3]],['已排除',counts[4]]]){
   const p=make(sGrid,'div','',null,'source-pill')
-  make(p,'small',k);make(p,'b',String(ok.filter(d=>d.source===k).length))
+  make(p,'small',label);make(p,'b',String(num))
  }
- make(srcCard,'div','已排除無關 '+counts[4]+' 則 · 待確認 '+counts[3]+' 則（不計入比例）',null,'kpi-foot')
+ make(srcCard,'div','待確認與已排除無關不計入好評率',null,'kpi-foot')
  const strip=make(srcCard,'div','',null,'strip')
  for(const idx of [0,1,2,5])if(counts[idx]){const piece=make(strip,'i','');piece.style.flex=counts[idx];piece.title=moods[idx]+' '+counts[idx];piece.dataset.tone=moods[idx]}
  const picker2=el('#scope')
@@ -835,7 +837,7 @@ function metrics(){
 }
 function metadata(card,d){
  const line=make(card,'div','',null,'meta')
- for(const [title,key,choices] of [['情緒','mood',moods],['來源','source',['貼文','留言','未分類']]]){
+ for(const [title,key,choices] of [['情緒','mood',moods]]){
  const sel=make(make(line,'label',title+' '),'select','')
  choices.forEach(c=>sel.add(new Option(c,c)));sel.value=d[key]
  sel.onchange=()=>{d[key]=sel.value;if(save())render()}
@@ -861,10 +863,21 @@ function renderPager(total,pages){
  sel.onchange=()=>{pageSize=Number(sel.value)||15;page=1;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}
  if(pages<=1)return
  const ctrl=make(bar,'div','',null,'pager-ctrl')
- const prev=make(ctrl,'button','‹ 上一頁',()=>{if(page>1){page--;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}})
+ const goPage=n=>{if(n<1||n>pages||n===page)return;page=n;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}
+ const prev=make(ctrl,'button','‹ 上一頁',()=>goPage(page-1))
  prev.disabled=page<=1
- make(ctrl,'span',page+' / '+pages,null,'pager-num')
- const next=make(ctrl,'button','下一頁 ›',()=>{if(page<pages){page++;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}})
+ const nums=[]
+ for(let i=1;i<=pages;i++){
+  if(pages<=7||i===1||i===pages||Math.abs(i-page)<=1)nums.push(i)
+  else if(nums[nums.length-1]!=='…')nums.push('…')
+ }
+ for(const n of nums){
+  if(n==='…'){make(ctrl,'span','…',null,'pager-dots');continue}
+  const b=make(ctrl,'button',String(n),()=>goPage(n),'pager-page'+(n===page?' active':''))
+  b.setAttribute('aria-label','第 '+n+' 頁')
+  if(n===page)b.setAttribute('aria-current','page')
+ }
+ const next=make(ctrl,'button','下一頁 ›',()=>goPage(page+1))
  next.disabled=page>=pages
 }
 el('#overview').onclick=()=>{el('#back').click();window.scrollTo(0,0)}
@@ -893,7 +906,6 @@ const content=make(row,'div','',null,'excerpt')
 const byline=make(content,'div','',null,'byline')
 make(byline,'strong',d.author?'@'+d.author:'手動暫存')
 const badge=make(byline,'span',d.mood==='負面'?'負面 · 優先':d.mood||'待確認');badge.dataset.tone=d.mood
-make(byline,'small',d.source||'未分類')
 make(content,'div',d.body,null,'preview')
 const date=make(row,'small',d.date||d.time||'日期未填',null,'when')
 date.title=d.time||''
@@ -937,7 +949,7 @@ function showMonthly(){
  note('本報表只使用虛構範例，供操作測試。')
  const banner=make(box,'div','',null,'reportHead')
  make(banner,'b','相關提及 '+n+' 則')
- make(banner,'p',['貼文','留言','未分類'].map(k=>k+' '+count(now,'source',k)).join('　')+'　｜　待確認 '+waiting+'（另列）')
+ make(banner,'p','待確認 '+waiting+' 則（另列，不計入評價比例）')
  line(at(rows,prev).length?'上月 '+prev+' 收錄 '+last.length+' 則相關提及，本月較上月'+(n===last.length?'持平':(n>last.length?'增加':'減少')+Math.abs(n-last.length)+' 則')+'。':'上月無收錄資料，無法比較。')
  if(!n){line('本月沒有已確認的相關提及，暫無法分析。');return}
  const days=group(d=>[d.date.slice(5)]),peak=days.filter(x=>x[1].length===days[0][1].length)
