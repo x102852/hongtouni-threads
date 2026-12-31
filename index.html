@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; script-src &#39;unsafe-inline&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;self&#39; data:; form-action &#39;none&#39;; base-uri &#39;none&#39;"><meta name=viewport content="width=device-width,initial-scale=1"><title>紅斗泥｜Threads 海巡</title>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; connect-src https://wqlbeebrvonddqcwmvbv.supabase.co; script-src &#39;self&#39; &#39;unsafe-inline&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;self&#39; data:; form-action &#39;none&#39;; base-uri &#39;none&#39;"><meta name=viewport content="width=device-width,initial-scale=1"><title>紅斗泥｜Threads 海巡</title>
 <style>
 :root{
  --bg:#f4f5f8;
@@ -665,14 +665,31 @@ nav button.active,nav button.active:hover{
  .bar-row{grid-template-columns:52px minmax(0,1fr) 28px 34px;gap:6px}
 }
 
+/* Quick Mood Buttons & Batch Selection */
+.mood-quick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.mood-quick small{font-size:12px;color:var(--muted);margin-right:2px}
+.mood-quick button{min-height:28px;padding:3px 10px;font-size:12px}
+.mood-quick button.active{background:var(--bg-t,var(--accent-soft));border-color:var(--c,var(--accent));color:var(--c,var(--accent));font-weight:700}
+.pick-box{width:16px;height:16px;margin:18px 0 0 14px;cursor:pointer;accent-color:var(--accent);flex:none}
+#list article.hasPick{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start}
+#list article.hasPick>.full{grid-column:1/-1}
+#batchBar{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+ padding:8px 14px;margin-bottom:10px;
+ background:var(--accent-soft);border:1px solid #c7d2fe;border-radius:12px;
+ font-size:12.5px;color:var(--accent);font-weight:600;
+}
+#batchBar button{min-height:28px;padding:3px 10px;font-size:12px}
+#sortBy{height:34px;border-radius:999px;padding:0 12px;font-size:12.5px}
 /* Pagination Bar */
-#pager{
+.pager-bar{
  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
- margin-top:14px;padding:12px 16px;
+ margin:10px 0 14px;padding:10px 16px;
  background:var(--surface);border:1px solid var(--line);
  border-radius:14px;box-shadow:var(--shadow-sm);
  font-size:13px;color:var(--muted);
 }
+#pagerTop{margin:0 0 10px;padding:8px 14px}
 .pager-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pager-info select{min-height:30px;padding:3px 9px;border-radius:999px;font-size:12.5px}
 .pager-ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -681,7 +698,11 @@ nav button.active,nav button.active:hover{
 .pager-ctrl button.pager-page.active{background:var(--dark);border-color:var(--dark);color:#fff}
 .pager-dots{padding:0 2px;color:var(--subtle);font-size:12.5px}
 </style>
-<div class="shell">
+<form id="login"><img src="brand-logo.png" alt="紅斗泥草莓大福"><h1>品牌海巡｜登入</h1>
+<label>帳號<input id="account" autocomplete="username" required></label>
+<label>密碼<input id="pass" type="password" autocomplete="current-password" required></label>
+<small>此分頁保留登入最多 12 小時。共用電腦請記得登出。</small><button class="primary">登入</button><p id="error" role="alert"></p></form>
+<div id="app" hidden>
 <aside class="rail" aria-label="主導覽">
   <div class="rail-top">
    <div class="rail-logo" title="紅斗泥草莓大福"><img src="./brand-logo.png" alt="紅斗泥草莓大福"></div>
@@ -702,13 +723,12 @@ nav button.active,nav button.active:hover{
      <span class="crumb-main"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>Threads 海巡</span>
     </div>
     <div class="top-right">
-     <div class="local"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>互動試用</div>
+     <div class="local"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>雲端版</div>
      <div class="search-box">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
       <input id="find" type="search" placeholder="搜尋帳號或內文…" aria-label="搜尋帳號或內文">
       <span class="kbd">Ctrl K</span>
      </div>
-     <div class="user-avatar" title="紅斗泥">試</div>
     </div>
    </div>
   </header>
@@ -716,59 +736,97 @@ nav button.active,nav button.active:hover{
    <div class="row title">
     <div>
      <h1>Threads 海巡</h1>
-     <p class="title-sub">公開互動試用版，所有帳號與內容均為虛構範例，變更僅暫存於目前分頁。</p>
+     <p class="title-sub">品牌討論追蹤、情緒分布與回覆草稿審核。確認草稿不會自動發送至 Threads。</p>
     </div>
-    <div class="tools"><button id="resetDemo">重設試用</button><button class="primary" id="runNow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M20 10a8 8 0 0 0-15-2m-1 6a8 8 0 0 0 15 2"/></svg>模擬海巡</button></div>
+    <div class="tools"><button id="resetDemo">登出</button><button class="primary" id="runNow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M20 10a8 8 0 0 0-15-2m-1 6a8 8 0 0 0 15 2"/></svg>同步紀錄</button></div>
    </div>
-   <section id="monitor"><strong>公開試用版 · 所有帳號與內容均為虛構</strong><p id="latest" role="status">可模擬匯入、篩選及審核。未連接 Threads，不會發送或同步資料。</p></section>
+   <section id="monitor"><strong>共用紀錄</strong><div id="sources" role="status"></div><label class="replyOption"><input type="checkbox" id="includeReplies"> 納入直接回覆品牌的留言（含月報）</label><p id="latest" role="status"></p></section>
    <section id="stats"><div class="stats-head"><h2>品牌聲量</h2><label>發文月份 <select id="month"></select></label></div><div id="numbers"></div></section>
-   <section id="queue"><div class="row queueHead"><h2>回覆審核</h2><div class="tools"><select id="scope" aria-label="紀錄分類"><option value="品牌討論">品牌討論</option></select></div></div><div id="selection" aria-live="polite"></div><output role=status id=msg></output><nav></nav><div id=list></div><div id="pager" hidden></div></section>
-   <small>試用變更只在目前分頁暫存。請勿輸入個人或機密資料。</small>
+   <section id="queue"><div class="row queueHead"><h2>回覆審核</h2><div class="tools"><span id="scopeCount" style="font-size:13px;color:var(--muted);font-weight:600"></span><select id="sortBy" aria-label="排序方式"><option value="priority">負面優先</option><option value="collected">最新收錄</option><option value="date">最新發文</option></select></div></div><div id="selection" aria-live="polite"></div><output role=status id=msg></output><nav></nav><div id="batchBar" hidden></div><div id="pagerTop" class="pager-bar" hidden></div><div id=list></div><div id="pager" class="pager-bar" hidden></div></section>
   </main>
   <section id="monthly" hidden><div class="row tools"><button id="back">← 返回海巡</button><label>報表月份 <select id="period"></select></label><button class="primary" id="printMonthly">列印／另存 PDF</button></div><div id="reportBody"></div></section>
  </div>
  <button class="primary" id="goTop" hidden aria-label="回到頁面頂端">↑ 回頂端</button>
-</div>
-<script>
-const el=s=>document.querySelector(s),key='hongtouni-threads-demo-v1',states=['待審核','已確認','已略過','全部']
-let filter=0
-const drafts={'客訴':'很抱歉讓你有不好的體驗。方便私訊我們分店與到店時間嗎？我們想進一步了解當時的情況。','熟客分享':'歡迎回來！今天也選了最喜歡的口味嗎？','餐點詢問':'喜歡酸甜果香還是濃郁茶香呢？也可以告訴我們想去哪間店，小編幫你確認當天的口味！','好評':'謝謝你的喜歡！小編要把這句話分享給做大福的夥伴們。','待確認':''}
-const examples=[
-['正面','週末野餐帶了草莓大福，拍完合照就被一掃而空！','下次要先幫攝影師藏一顆了🍓'],
-['中性','第一次要買大福送朋友，有水果口味的組合可以挑嗎？','想問朋友喜歡酸甜還是清爽的水果呢？'],
-['負面','【示範】我想看禮盒口味，現場的價目表字太小了。','謝謝你提醒我們！我們會把這個建議帶給門市夥伴。'],
-['褒貶都有','很喜歡茶香，不過如果可以自己選兩種口味就更好了。','謝謝你的建議，你最想搭配哪兩種口味呢？'],
-['待確認','上次在市集吃到的那一家，名字好像叫紅斗妮？',''],
-['正面','冰過的葡萄咬下去像小水球一樣，太適合下午茶了！','這個形容好可愛，謝謝你喜歡！'],
-['正面','原本想送人，結果自己又加買一盒。','送禮也要記得寵一下自己！'],
-['中性','請問有提供生日小卡嗎？','想送給誰呢？小編幫你確認一下。'],
-['正面','今天的甜點時間，配熱茶剛剛好。','謝謝分享搭配方式！'],
-['中性','想問假日也能預訂嗎？','方便告訴我預計取貨的日期嗎？'],
-['正面','我的下午茶投票，大福拿到全票！','謝謝大家投給我們！']]
-function sample(i){
- const [mood,body,draft]=examples[i]
- const date=(i===6||i===7?'2026-11-':'2026-12-')+String(i+10)
- return {id:'example'+i,author:'demo_'+String(i+1).padStart(2,'0'),date,time:date,body,draft,mood,source:i%2?'留言':'貼文',state:0,group:'品牌討論',origin:'虛構範例'}
-}
-let data=examples.slice(0,8).map((_,i)=>sample(i))
-try{const old=JSON.parse(sessionStorage.getItem(key));if(Array.isArray(old)&&old.length)data=old}catch{}
-function save(){try{sessionStorage.setItem(key,JSON.stringify(data))}catch{}return true}
+</div><script src="supabase.js"></script><script>
+const el=s=>document.querySelector(s),states=['待審','已確認','已略過','全部']
+let data=[],filter=0
 function make(parent,tag,text,action,cls=''){let n=document.createElement(tag);n.textContent=text;n.className=cls;if(action)n.onclick=action;parent.append(n);return n}
 
 const moods=['正面','中性','負面','待確認','無關','褒貶都有']
 let month='', moodFilter=''
+el('#includeReplies').onchange=()=>render()
 function isOwnThreadReply(d){
+ if(el('#includeReplies').checked)return false
  const owner=d.rootAuthor||d.parentAuthor
  if(owner)return /^@?hong_tou_ni$/i.test(owner.trim())
  return /^\s*(?:正在回[覆復]|回[覆復]給?|Replying to)\s*[:：]?\s*[@＠]\s*hong_tou_ni(?![\w.])/i.test(d.body||'')
 }
+// Keep the original classification in the versioned field. The shared API
+// allows edits to mood, draft and status only. Never change draft or status here.
+const removedPrefix='已刪除｜'
+const legacyKey='patrol-hidden-posts-v1'
+function priorHidden(){
+ try{return JSON.parse(localStorage.getItem(legacyKey)||'{}')||{}}catch{return {}}
+}
+let legacy=priorHidden()
+const sharedRemoved=d=>d.mood?.startsWith(removedPrefix)===true
+window.isRemoved=d=>sharedRemoved(d)||Object.hasOwn(legacy,d.id)
+function clearLegacy(d){
+ delete legacy[d.id]
+ try{const copy=priorHidden();delete copy[d.id];localStorage.setItem(legacyKey,JSON.stringify(copy))}catch{}
+}
+window.togglePost=async d=>{
+ if(busy)return
+ if(d.dirty){alert('請先儲存這則貼文的修改。');return}
+ const restore=sharedRemoved(d)
+ if(!confirm(restore?'還原這筆紀錄到所有主管的海巡清單與月報？':'從所有主管的海巡清單與月報刪除這筆紀錄？可在「已刪除」還原，不會刪除 Threads 原文。'))return
+ const baseMood=(d.mood||'待確認').replace(new RegExp('^(?:'+removedPrefix+')+'),'')
+ const mood=restore?(baseMood||'待確認'):removedPrefix+(baseMood||'待確認')
+ busy=true
+ el('#queue').inert=true
+ try{
+  const {data:row,error}=await db.from('patrol_posts').update({mood}).eq('id',d.id).eq('version',d.version).select('version,mood').maybeSingle()
+  if(error||!row||row.mood!==mood){alert('雲端未確認變更，請先按「同步紀錄」核對最新版本。');return}
+  Object.assign(d,{mood,version:row.version})
+  clearLegacy(d)
+  opened=''
+  render()
+  el('#latest').textContent='雲端清單 '+data.filter(p=>!isRemoved(p)).length+' 則 · '+(restore?'已同步還原':'已同步刪除')
+ }catch{alert('連線中斷，請按「同步紀錄」確認結果。')}
+ finally{busy=false;el('#queue').inert=false}
+}
+window.reviewLinks=()=>{
+ let box=el('#linkReview')
+ if(!box){box=document.createElement('details');box.id='linkReview';el('#queue').prepend(box)}
+ const rows=data.filter(sharedRemoved)
+ const local=data.filter(d=>!sharedRemoved(d)&&isRemoved(d))
+ const flagged=typeof linkChecks==='undefined'?[]:data.filter(d=>!isRemoved(d)&&['missing','restricted','redirect'].includes(linkChecks[d.id]?.result))
+ box.replaceChildren()
+ make(box,'summary','已刪除 '+rows.length+' 則 · 查看與還原'+(local.length?' · 僅此瀏覽器 '+local.length+' 則待同步':'')+(flagged.length?' · 原文待確認 '+flagged.length:''))
+ make(box,'small','雲端刪除與還原會同步給所有主管，保留草稿及審核狀態。')
+ for(const d of [...local,...flagged,...rows]){
+  const line=make(box,'p','@'+d.author+' · '+d.date+' · '+d.body.slice(0,55)+'　')
+  if(d.url?.startsWith('https://www.threads.com/')){
+   const a=make(line,'a','查看原文');a.href=d.url;a.target='_blank';a.rel='noreferrer'
+  }
+  if(sharedRemoved(d))make(line,'button','還原',()=>togglePost(d))
+  else if(isRemoved(d)){
+   make(line,'button','同步刪除',()=>togglePost(d))
+   make(line,'button','取消本機刪除',()=>{clearLegacy(d);render()})
+  }else{
+   make(line,'small',linkChecks[d.id].result==='restricted'?'限制查看':'找不到待確認')
+   make(line,'button','刪除',()=>togglePost(d))
+  }
+ }
+}
+window.addEventListener('storage',e=>{if(e.key===legacyKey){legacy=priorHidden();render()}})
 function metrics(){
- const visible=data.filter(d=>!isOwnThreadReply(d))
+ const visible = data.filter(d=>!isRemoved(d)&&!isOwnThreadReply(d))
  const picker=el('#month');picker.replaceChildren(new Option('全部月份',''))
  const months=[...new Set(visible.map(d=>d.date.slice(0,7)||'日期未填'))].sort().reverse()
  for(const m of months)picker.add(new Option(m,m))
  if(!months.includes(month))month=''
- picker.value=month;picker.onchange=()=>{month=picker.value;filter=3;render()}
+ picker.value=month;picker.onchange=()=>{month=picker.value;moodFilter='';opened='';filter=3;render()}
  const pool=visible.filter(d=>!month||(d.date.slice(0,7)||'日期未填')===month)
  const rows=pool.filter(d=>(d.group||'品牌討論')==='品牌討論')
  const ok=rows.filter(d=>!['無關','待確認'].includes(d.mood))
@@ -789,7 +847,7 @@ function metrics(){
  const dMeta=make(dWrap,'div','',null,'donut-meta')
  make(dMeta,'div',String(ok.length)+' 則',null,'kpi-big')
  make(dMeta,'span','正面評價 '+counts[0]+' 則'+(ok.length?'（佔 '+posPct+'%）':''))
- const clr=make(donutCard,'button','查看相關提及',()=>{moodFilter=moodFilter==='相關提及'?'':'相關提及';el('#scope').value='品牌討論';filter=3;render()})
+ const clr=make(donutCard,'button','查看相關提及',()=>{moodFilter=moodFilter==='相關提及'?'':'相關提及';filter=3;render()})
  clr.setAttribute('aria-pressed',String(moodFilter==='相關提及'))
  clr.style.cssText='align-self:flex-start;min-height:28px;padding:3px 11px;font-size:12px'+(moodFilter==='相關提及'?';background:#eef2ff;border-color:#c7d2fe;color:#2f57db':'')
 
@@ -800,7 +858,7 @@ function metrics(){
   const pct=denom?Math.round(cnt*1000/denom)/10:0
   const btn=make(bars,'button','',()=>{
    moodFilter=moodFilter===name?'':name
-   el('#scope').value='品牌討論';filter=3;render()
+   filter=3;render()
   },'bar-row')
   btn.dataset.tone=name
   btn.setAttribute('aria-pressed',String(moodFilter===name))
@@ -822,45 +880,85 @@ function metrics(){
  make(srcCard,'div','待確認與已排除無關不計入好評率',null,'kpi-foot')
  const strip=make(srcCard,'div','',null,'strip')
  for(const idx of [0,1,2,5])if(counts[idx]){const piece=make(strip,'i','');piece.style.flex=counts[idx];piece.title=moods[idx]+' '+counts[idx];piece.dataset.tone=moods[idx]}
- const picker2=el('#scope')
- for(const o of picker2.options)o.textContent=o.value+' '+pool.filter(d=>(d.group||'品牌討論')===o.value).length
- picker2.onchange=()=>{moodFilter='';filter=3;render()}
+ const sc=el('#scopeCount')
+ if(sc)sc.textContent='品牌討論 · '+rows.length+' 則'
  const info=el('#selection');info.replaceChildren()
+ const term=el('#find').value.trim()
  if(moodFilter){
  const selected=moodFilter==='相關提及'?ok:rows.filter(d=>d.mood===moodFilter)
- info.textContent='篩選中 · '+moodFilter+' '+selected.length+' 則'
+ info.textContent='篩選中 · '+moodFilter+' '+selected.length+' 則'+(term?'（上方統計仍為所選月份全體）':'')
  make(info,'button','清除篩選',()=>{moodFilter='';filter=3;render()})
  return selected
  }
- info.textContent=''
- return pool.filter(d=>(d.group||'品牌討論')===picker2.value)
+ info.textContent=term?'搜尋「'+term+'」（上方統計仍為所選月份全體）':''
+ return rows
 }
 function metadata(card,d){
  const line=make(card,'div','',null,'meta')
- for(const [title,key,choices] of [['情緒','mood',moods]]){
- const sel=make(make(line,'label',title+' '),'select','')
- choices.forEach(c=>sel.add(new Option(c,c)));sel.value=d[key]
- sel.onchange=()=>{d[key]=sel.value;if(save())render()}
- }
- const input=make(make(line,'label','發文日期 '),'input','');input.type='date';input.value=d.date
- input.onchange=()=>{d.date=input.value;month='';if(save())render()}
+
+ const sel=make(make(line,'label','情緒 '),'select','')
+ moods.forEach(c=>sel.add(new Option(c,c)));sel.value=d.mood
+ sel.onchange=()=>{d.mood=sel.value;mark(d)}
+ if(d.url?.startsWith('https://www.threads.com/')){const a=make(line,'a','查看原文');a.href=d.url;a.target='_blank';a.rel='noopener noreferrer'}
 }
-let opened=''
-el('#find').oninput=()=>render()
-let page=1,pageSize=15,pageKey=''
-function renderPager(total,pages){
- const bar=el('#pager');if(!bar)return
+let opened='',onlyNew=false
+let inboxKey='patrol-read-v1',readMode='已讀僅存於此瀏覽器'
+let inbox=Object.create(null),memoryOnly=false
+try{Object.assign(inbox,JSON.parse(localStorage.getItem(inboxKey)||'{}'))}catch{memoryOnly=true}
+function persistInbox(){
+ try{localStorage.setItem(inboxKey,JSON.stringify(inbox))}catch{memoryOnly=true}
+}
+function received(d){
+ // Before collected_at is available, version zero retains the initial insert timestamp.
+ return d.collected||d.collected_at||inbox[d.id]?.at||(Number(d.version)===0?d.updated_at:null)
+}
+function unread(d){
+ return Date.parse(received(d))>=Date.parse('2026-12-20T21:49:00+08:00')&&!inbox[d.id]?.read
+}
+const taipei=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
+function inboxBar(rows){
+ let bar=el('#inboxBar')
+ if(!bar){bar=document.createElement('div');bar.id='inboxBar';el('nav').before(bar)}
+ bar.replaceChildren()
+ const today=taipei.format(new Date()).slice(0,10),pending=rows.filter(unread)
+ make(bar,'b','今日新增 '+rows.filter(d=>received(d)&&taipei.format(new Date(received(d))).startsWith(today)).length)
+ const toggle=make(bar,'button',(onlyNew?'顯示全部':'只看未讀')+' · '+pending.length,()=>{opened='';onlyNew=!onlyNew;filter=3;render()},onlyNew?'active':'')
+ toggle.setAttribute('aria-pressed',String(onlyNew))
+ make(bar,'small',memoryOnly?'無法儲存已讀紀錄':'依目前篩選 · '+readMode)
+ const all=make(bar,'button','全部標為已讀',()=>{
+ if(!confirm('將目前篩選範圍內所有審核狀態的 '+pending.length+' 則標為已讀？審核結果不會改變。'))return
+ for(const d of pending)inbox[d.id]={at:received(d),read:true}
+ persistInbox();pushReads(pending);onlyNew=false;render()
+ })
+ all.disabled=!pending.length
+}
+
+let findTimer=null
+el('#find').oninput=()=>{clearTimeout(findTimer);findTimer=setTimeout(()=>render(),200)}
+let page=1,pageKey='',sortMode='priority'
+let pageSize=15
+try{const savedSize=Number(localStorage.getItem('patrol-page-size'));if([15,30,50].includes(savedSize))pageSize=savedSize}catch{}
+const selectedIds=new Set()
+el('#sortBy').onchange=()=>{sortMode=el('#sortBy').value;page=1;opened='';render()}
+function fillPager(bar,total,pages,compact){
+ if(!bar)return
  bar.replaceChildren()
  if(!total){bar.hidden=true;return}
+ if(compact&&pages<=1){bar.hidden=true;return}
  bar.hidden=false
  const start=(page-1)*pageSize+1,end=Math.min(total,page*pageSize)
  const info=make(bar,'div','',null,'pager-info')
  make(info,'span','第 '+start+'–'+end+' 則，共 '+total+' 則')
- const sel=make(info,'select','')
- sel.setAttribute('aria-label','每頁顯示筆數')
- for(const n of [15,30,50])sel.add(new Option(n+' 則 / 頁',String(n)))
- sel.value=String(pageSize)
- sel.onchange=()=>{pageSize=Number(sel.value)||15;page=1;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}
+ if(!compact){
+  const sel=make(info,'select','')
+  sel.setAttribute('aria-label','每頁顯示筆數')
+  for(const n of [15,30,50])sel.add(new Option(n+' 則 / 頁',String(n)))
+  sel.value=String(pageSize)
+  sel.onchange=()=>{
+   pageSize=Number(sel.value)||15;try{localStorage.setItem('patrol-page-size',String(pageSize))}catch{}
+   page=1;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})
+  }
+ }
  if(pages<=1)return
  const ctrl=make(bar,'div','',null,'pager-ctrl')
  const goPage=n=>{if(n<1||n>pages||n===page)return;page=n;opened='';render();el('#queue')?.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -880,45 +978,156 @@ function renderPager(total,pages){
  const next=make(ctrl,'button','下一頁 ›',()=>goPage(page+1))
  next.disabled=page>=pages
 }
+function renderPager(total,pages){
+ fillPager(el('#pagerTop'),total,pages,true)
+ fillPager(el('#pager'),total,pages,false)
+}
+async function batchUpdate(patch,label,pageRows){
+ if(busy)return
+ const targets=data.filter(d=>selectedIds.has(d.id)&&!isRemoved(d))
+ if(!targets.length)return
+ if(!confirm('確定將已勾選的 '+targets.length+' 則批次「'+label+'」？'))return
+ busy=true;el('#queue').inert=true
+ let okCount=0,failCount=0
+ try{
+  for(const d of targets){
+   const payload={draft:d.draft,mood:patch.mood??d.mood,status:patch.status??states[d.state]}
+   const {data:row,error}=await db.from('patrol_posts').update(payload).eq('id',d.id).eq('version',d.version).select('version').maybeSingle()
+   if(error||!row){failCount++;continue}
+   Object.assign(d,{version:row.version,mood:payload.mood,state:states.indexOf(payload.status),dirty:false})
+   selectedIds.delete(d.id);okCount++
+  }
+  el('#msg').textContent='批次'+label+'完成：成功 '+okCount+' 則'+(failCount?'，失敗／版本衝突 '+failCount+' 則':'')
+ }finally{busy=false;el('#queue').inert=false;render()}
+}
+function renderBatchBar(pageRows){
+ const bar=el('#batchBar');if(!bar)return
+ bar.replaceChildren()
+ const validIds=new Set(data.filter(d=>!isRemoved(d)).map(d=>d.id))
+ for(const id of [...selectedIds])if(!validIds.has(id))selectedIds.delete(id)
+ const count=selectedIds.size
+ const allOnPage=pageRows.length>0&&pageRows.every(d=>selectedIds.has(d.id))
+ if(!count&&!pageRows.length){bar.hidden=true;return}
+ bar.hidden=!count
+ if(!count)return
+ make(bar,'span','已勾選 '+count+' 則')
+ make(bar,'button',allOnPage?'取消本頁全選':'全選本頁',()=>{
+  if(allOnPage)for(const d of pageRows)selectedIds.delete(d.id)
+  else for(const d of pageRows)selectedIds.add(d.id)
+  render()
+ })
+ make(bar,'button','批次略過',()=>batchUpdate({status:'已略過'},'略過',pageRows))
+ make(bar,'button','批次標為無關',()=>batchUpdate({mood:'無關',status:'已略過'},'標為無關',pageRows))
+ make(bar,'button','清除勾選',()=>{selectedIds.clear();render()})
+}
 el('#overview').onclick=()=>{el('#back').click();window.scrollTo(0,0)}
 el('#railTop')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}))
 const todayEl=el('#todayLabel')
 if(todayEl)todayEl.textContent=new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'})
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();el('#find')?.focus()}})
-function render(){
+function render() {reviewLinks();
 const term=el('#find').value.trim().toLowerCase()
-const rows=metrics().filter(d=>!term||('@'+(d.author||'')+' '+d.body+' '+(d.note||'')).toLowerCase().includes(term))
+const scoped=metrics().filter(d=>!term||('@'+(d.author||'')+' '+d.body+' '+(d.note||'')).toLowerCase().includes(term))
 
+let changed=false
+for(const d of scoped)if(received(d)&&!inbox[d.id]?.at){inbox[d.id]={...inbox[d.id],at:received(d)};changed=true}
+if(changed)persistInbox()
+inboxBar(scoped)
+const rows=onlyNew?scoped.filter(d=>unread(d)||d.id===opened):scoped
 let nav=el('nav'),list=el('#list');nav.replaceChildren();list.replaceChildren()
 states.forEach((s,i)=>make(nav,'button',s+' '+rows.filter(d=>i===3||d.state===i).length,()=>{filter=i;render()},filter===i?'active':''))
-const sorted=rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>(b.mood==='負面')-(a.mood==='負面'))
-const nextKey=[filter,term,month,moodFilter,el('#scope').value,pageSize].join('|')
+const priority=d=>d.state===0&&['負面','褒貶都有'].includes(d.mood)?1:0
+const sorted=rows.filter(d=>filter===3||filter===d.state).sort((a,b)=>{
+ if(sortMode==='date')return (b.date||'').localeCompare(a.date||'')||(Date.parse(received(b))||0)-(Date.parse(received(a))||0)
+ if(sortMode==='collected')return (Date.parse(received(b))||0)-(Date.parse(received(a))||0)
+ return priority(b)-priority(a)||(Date.parse(received(b))||0)-(Date.parse(received(a))||0)||(b.mood==='負面')-(a.mood==='負面')
+})
+const nextKey=[filter,term,month,moodFilter,onlyNew,pageSize,sortMode].join('|')
 if(nextKey!==pageKey){page=1;pageKey=nextKey}
 const totalPages=Math.max(1,Math.ceil(sorted.length/pageSize))
 if(page>totalPages)page=totalPages
-for(const d of sorted.slice((page-1)*pageSize,page*pageSize)){
+const pageRows=sorted.slice((page-1)*pageSize,page*pageSize)
+renderBatchBar(pageRows)
+for(const d of pageRows){
 const shell=make(list,'article','')
-const row=make(shell,'button','',()=>{const opening=card.hidden;card.hidden=!opening;row.setAttribute('aria-expanded',String(opening));opened=opening?d.id:''},'summary')
+shell.classList.add('hasPick')
+const pick=document.createElement('input')
+pick.type='checkbox';pick.className='pick-box';pick.checked=selectedIds.has(d.id)
+pick.setAttribute('aria-label','勾選 @'+(d.author||''))
+pick.onchange=()=>{if(pick.checked)selectedIds.add(d.id);else selectedIds.delete(d.id);renderBatchBar(pageRows)}
+shell.append(pick)
+const row=make(shell,'button','',()=>{const opening=card.hidden;card.hidden=!opening;row.setAttribute('aria-expanded',String(opening));opened=opening?d.id:''
+if(opening&&unread(d)){
+ inbox[d.id]={at:received(d),read:true};persistInbox();pushReads([d])
+ row.querySelector('.fresh')?.remove();inboxBar(scoped)
+ if(onlyNew)nav.querySelectorAll('button').forEach((btn,i)=>btn.textContent=states[i]+' '+scoped.filter(p=>unread(p)&&(i===3||p.state===i)).length)
+}
+if(!opening&&onlyNew)render()},'summary')
 row.setAttribute('aria-expanded',String(d.id===opened))
 const avatar=make(row,'i',(d.author||'手').slice(0,1).toUpperCase(),'','avatar')
 avatar.dataset.color=(d.author||'a').charCodeAt(0)%5
 const content=make(row,'div','',null,'excerpt')
 const byline=make(content,'div','',null,'byline')
 make(byline,'strong',d.author?'@'+d.author:'手動暫存')
-const badge=make(byline,'span',d.mood==='負面'?'負面 · 優先':d.mood||'待確認');badge.dataset.tone=d.mood
+if(unread(d))make(byline,'span','NEW',null,'fresh')
+if(priority(d))make(byline,'strong','⚠ 優先查看',null,'warn-tag')
+const badge=make(byline,'span',d.mood==='負面'?'負面':d.mood||'待確認');badge.dataset.tone=d.mood
 make(content,'div',d.body,null,'preview')
 const date=make(row,'small',d.date||d.time||'日期未填',null,'when')
-date.title=d.time||''
+date.title='發文日 '+(d.date||d.time||'未填');date.textContent='發文 '+date.textContent
+if(received(d))make(content,'small','收錄 '+taipei.format(new Date(received(d))),null,'received')
 make(row,'i','',null,'arrow')
+if(d.url&&typeof togglePost==='function'){
+ shell.classList.add('hasRemove')
+ const remove=make(shell,'button','刪除',()=>togglePost(d),'removePost')
+ remove.title='同步從所有主管的清單與月報移除，可還原'
+ remove.setAttribute('aria-label','刪除 @'+d.author+' 的海巡紀錄')
+}
 const card=make(shell,'div','',null,'full')
 card.hidden=d.id!==opened
 make(card,'small',states[d.state]+'　·　'+d.time)
-make(card,'h2',d.body);if(d.note)make(card,'p',d.note);else if(d.author)make(card,'p',d.origin+' · 試用內容')
+make(card,'h2',d.body);
+const quick=make(card,'div','',null,'mood-quick')
+make(quick,'small','一鍵情緒：')
+const moodIcons={'正面':'😊','中性':'😐','負面':'😞','待確認':'🤔','無關':'🚫','褒貶都有':'⚖️'}
+for(const m of moods){
+ const qb=make(quick,'button',(moodIcons[m]?moodIcons[m]+' ':'')+m,async()=>{
+  if(busy||d.mood===m)return
+  busy=true;el('#queue').inert=true
+  feedback.textContent='儲存情緒中…'
+  try{
+   const {data:row,error}=await db.from('patrol_posts').update({draft:d.draft,mood:m,status:states[d.state]}).eq('id',d.id).eq('version',d.version).select('version').maybeSingle()
+   if(error)throw error
+   if(!row){feedback.textContent='版本已變更或權限已失效，請先同步。';return}
+   Object.assign(d,{mood:m,version:row.version,dirty:false})
+   el('#msg').textContent='已更新情緒為「'+m+'」'
+   render()
+  }catch{feedback.textContent='儲存失敗，請檢查連線。'}
+  finally{busy=false;el('#queue').inert=false}
+ },d.mood===m?'active':'')
+ qb.dataset.tone=m
+}
 metadata(card,d);let area=make(make(card,'label',' 回覆草稿'),'textarea','');area.value=d.draft;area.readOnly=d.state!==0
-area.oninput=()=>{d.draft=area.value;if(save())el('#msg').textContent='草稿已儲存'}
+area.oninput=()=>{d.draft=area.value;mark(d)}
 let bar=make(card,'div','',null,'row')
 make(bar,'button','複製草稿',async()=>{try{await navigator.clipboard.writeText(area.value);el('#msg').textContent='已複製，尚未發送'}catch{area.select();el('#msg').textContent='請按 Ctrl+C 複製'}})
-function change(i){if(i===1&&!d.draft.trim()){area.focus();return}d.state=i;if(save()){el('#msg').textContent=states[i]+' · 未發送';render()}}
+
+ const feedback=make(card,'p',d.dirty?'尚未儲存':'')
+ async function change(i){
+ if(busy)return
+ if(i===1&&!d.draft.trim()){feedback.textContent='請先填寫草稿';area.focus();return}
+ busy=true;el('#queue').inert=true
+ feedback.textContent='儲存中…'
+ try{
+ const {data:row,error}=await db.from('patrol_posts').update({draft:d.draft,mood:d.mood,status:states[i]}).eq('id',d.id).eq('version',d.version).select('version').maybeSingle()
+ if(error)throw error
+ if(!row){feedback.textContent='版本已變更或權限已失效。請複製草稿再同步。';return}
+ Object.assign(d,{version:row.version,state:i,dirty:false})
+ el('#msg').textContent='已儲存 · '+states[i]+' · 未發送';render()
+ }catch{feedback.textContent='儲存失敗，請保留草稿並檢查連線。'}
+ finally{busy=false;el('#queue').inert=false}
+ }
+ make(bar,'button','儲存修改',()=>change(d.state))
 if(!d.state){make(bar,'button','略過',()=>change(2));make(bar,'button','確認草稿',()=>change(1),'primary')}else make(bar,'button','退回待審',()=>change(0))
 }
 if(!list.children.length)make(list,'article','目前沒有這類紀錄。')
@@ -929,8 +1138,8 @@ function syncTop(){go.hidden=window.scrollY<280}
 addEventListener('scroll',syncTop,{passive:true});syncTop()
 go.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 const period=el('#period'),baseTitle=document.title
-const eligible=()=>data.filter(d=>d.group==='品牌討論'&&d.origin&&!isOwnThreadReply(d)&&d.date&&d.mood!=='無關')
-const labels={example0:['示範門市 A','草莓大福'],example2:['示範門市 B','綜合禮盒','標示清晰度','檢查商品說明的字級與對比。'],example3:['示範門市 A','茶香大福','希望混搭口味','彙整希望搭配的口味。'],example5:['示範門市 A','葡萄大福']}
+const eligible = ()=>data.filter(d=>!isRemoved(d)&&d.group==='品牌討論'&&d.origin&&!isOwnThreadReply(d)&&d.date&&d.mood!=='無關')
+const labels=Object.create(null)
 function showMonthly(){
  const m=period.value,box=el('#reportBody');box.replaceChildren()
  const head=t=>make(box,'h2',t),line=t=>make(box,'p',t,null,'line'),note=t=>make(box,'small',t)
@@ -943,10 +1152,10 @@ function showMonthly(){
  const types=['正面','中性','負面','褒貶都有']
  const count=(a,k,v)=>a.filter(x=>x[k]===v).length
  const tally=a=>types.map(k=>k+' '+count(a,'mood',k)).join('　')
- const link=(node,d)=>make(node,'small','示例 @'+d.author)
+ const link=(node,d)=>{if(d.url?.startsWith('https://www.threads.com/')){const a=make(node,'a','@'+d.author);a.href=d.url;a.target='_blank';a.rel='noopener noreferrer'}else make(node,'small','@'+d.author)}
  const group=(key)=>{const g=new Map();for(const d of now)for(const v of key(d)){if(!g.has(v))g.set(v,[]);g.get(v).push(d)}return [...g].sort((a,b)=>b[1].length-a[1].length)}
- make(box,'h1','紅斗泥｜Threads 示範月報　'+m)
- note('本報表只使用虛構範例，供操作測試。')
+ make(box,'h1','紅斗泥｜Threads 月報　'+m)
+ note('依已同步的品牌討論統計。'+(el('#includeReplies').checked?'含直接回覆品牌的留言。':'不含直接回覆品牌的留言。')+'')
  const banner=make(box,'div','',null,'reportHead')
  make(banner,'b','相關提及 '+n+' 則')
  make(banner,'p','待確認 '+waiting+' 則（另列，不計入評價比例）')
@@ -956,12 +1165,16 @@ function showMonthly(){
  line('討論最多的日期　'+peak.map(x=>x[0]).join('、')+'（每日 '+peak[0][1].length+' 則）')
  head('評價分布')
  line(types.map(k=>{let c=count(now,'mood',k);return k+' '+c+'（'+(100*c/n).toFixed(1)+'%）'}).join('　'))
- head('分店與地點')
- for(const [name,a] of group(d=>[labels[d.id]?.[0]||'分店待確認']))line(name+' · '+a.length+' 則　'+tally(a))
- head('餐點回饋')
- for(const [name,a] of group(d=>(labels[d.id]?.[1]||'未辨識品項').split('、'))){
- const p=line(name+' · '+a.length+' 則　'+tally(a)+'　');link(p,a[0])}
- note('同一則可提及多個品項。情緒依整則內容分類，地區線索不代表已確認分店。')
+ const placeRules=[['鹽埕',/鹽埕/],['文信／瑞豐',/文信|瑞豐/],['漢神巨蛋',/漢神巨蛋|巨蛋/],['左營新光',/左營|新光三越/],['屏東太平洋',/屏東|太平洋/],['高雄（未指定門市）',/高雄/]]
+ const flavorRules=[['草莓大福',/草莓/],['紅豆',/紅豆/],['奶酥',/奶酥/],['抹茶',/抹茶/],['葡萄',/葡萄/],['芋頭',/芋頭/],['巧克力／可可',/巧克力|可可/],['水果大福',/水果/],['禮盒',/禮盒/]]
+ const detect=(text,rules)=>{const hits=rules.filter(([,re])=>re.test(text)).map(([k])=>k);return hits.length?hits:[]}
+ head('門市與地點（關鍵字統計）')
+ const places=group(d=>{if(labels[d.id]?.[0])return [labels[d.id][0]];const h=detect(d.body||'',placeRules);return h.length?h:['未提及門市／地點']})
+ for(const [name,a] of places)line(name+' · '+a.length+' 則　'+tally(a))
+ head('口味與品項（關鍵字統計）')
+ const flavors=group(d=>{if(labels[d.id]?.[1])return labels[d.id][1].split('、');const h=detect(d.body||'',flavorRules);return h.length?h:['未指定口味']})
+ for(const [name,a] of flavors)line(name+' · '+a.length+' 則　'+tally(a))
+ note('同一則可能同時提及多個門市或口味。關鍵字為自動統計，供每月快速參考。')
  head('顧客意見與改善追蹤')
  const issues=now.filter(d=>['負面','褒貶都有'].includes(d.mood))
  if(!issues.length)line('本月收錄中沒有負面或褒貶都有的紀錄。')
@@ -978,13 +1191,148 @@ el('#openReport').onclick=()=>{
 period.onchange=showMonthly
 el('#back').onclick=()=>{el('main').hidden=false;el('#monthly').hidden=true;document.body.classList.remove('reporting');document.title=baseTitle;scrollTo(0,0)}
 el('#printMonthly').onclick=()=>window.print()
-﻿
-el('#runNow').onclick=()=>{
- if(data.length>=examples.length){el('#latest').textContent='已匯入所有示範資料。重設後可再試一次。';return}
- data.unshift(sample(data.length));save();filter=3;month='';moodFilter='';el('#find').value='';render()
- el('#latest').textContent='已模擬新增 1 則，請展開清單查看草稿。'
+
+const sessionKey='htn-manager-session',untilKey=sessionKey+'-until'
+let tabStore=null
+try{sessionStorage.setItem('htn-check','1');sessionStorage.removeItem('htn-check');tabStore=sessionStorage}catch{}
+function clearTab(){
+ for(const k of [sessionKey,sessionKey+'-user',sessionKey+'-code-verifier',untilKey])tabStore?.removeItem(k)
 }
-el('#resetDemo').onclick=()=>{if(confirm('重設這個分頁的所有試用內容？')){try{sessionStorage.removeItem(key)}catch{}location.reload()}}
+const timeLeft=()=>Number(tabStore?.getItem(untilKey)||0)-Date.now()
+if(!(timeLeft()>0))clearTab()
+const db=supabase.createClient('https://wqlbeebrvonddqcwmvbv.supabase.co','sb_publishable_qplI7_WF7rUgtz4l-5l2LQ_6xW8Ghrm',{auth:{storageKey:sessionKey,storage:tabStore||undefined,persistSession:!!tabStore,autoRefreshToken:true,detectSessionInUrl:false}})
+let busy=false
+function mark(d){d.dirty=true;el('#msg').textContent='尚未儲存，請按「儲存修改」'}
+const dirty=()=>data.some(d=>d.dirty)
+window.onbeforeunload=e=>{if(dirty()||busy){e.preventDefault();e.returnValue=''}}
+let readReady=false
+function readMessage(message){
+ readMode=message
+ const note=el('#inboxBar small')
+ if(note&&!memoryOnly)note.textContent='依目前篩選 · '+message
+}
+async function pushReads(items){
+ if(!readReady||!items.length)return
+ try{
+  for(let i=0;i<items.length;i+=200){
+   const r=await db.from('patrol_reads').upsert(items.slice(i,i+200).map(d=>({post_id:d.id})),{ignoreDuplicates:true})
+   if(r.error)throw r.error
+  }
+  readMessage('已讀依帳號同步')
+ }catch{readMessage('已讀待同步，稍後重試')}
+}
+async function mergeReads(uid,rows){
+ readReady=false
+ if(!uid)return
+ const key='patrol-read-v2-'+uid
+ if(inboxKey!==key){
+  inbox=Object.create(null);inboxKey=key
+  try{
+   const current=localStorage.getItem(key)
+   const legacy=!localStorage.getItem('patrol-read-migrated')?localStorage.getItem('patrol-read-v1'):null
+   Object.assign(inbox,JSON.parse(current||legacy||'{}'));persistInbox();if(!memoryOnly)localStorage.setItem('patrol-read-migrated','1')
+  }catch{memoryOnly=true}
+ }
+ try{
+  const read=new Set()
+  for(let i=0;;i+=500){
+   const r=await db.from('patrol_reads').select('post_id').order('post_id').range(i,i+499)
+   if(r.error)throw r.error
+   for(const x of r.data)read.add(x.post_id)
+   if(r.data.length<500)break
+  }
+  for(const id of read)inbox[id]={...inbox[id],read:true}
+  persistInbox();readReady=true
+  readMessage('已讀依帳號同步')
+  await pushReads(rows.filter(d=>inbox[d.id]?.read&&!read.has(d.id)))
+ }catch{readMessage('已讀僅存於此瀏覽器，尚未連上已讀紀錄')}
+}
+async function channels(){
+ const panel=el('#sources')
+ try{
+ const res=await db.from('patrol_sync').select('channel,message,added,checked_at').order('channel').range(0,1)
+ if(res.error||!res.data.every(r=>r.channel))throw Error()
+ panel.replaceChildren()
+ for(const item of res.data){
+ const stamp=new Date(item.checked_at)
+ if(item.message==='尚未配置雲端排程'){make(panel,'div','Threads ｜ 雲端排程未啟用');continue}
+ if(item.channel==='Threads'&&item.message.includes('公開搜尋權限待確認')){make(panel,'div','Threads ｜ 雲端 API 待開通搜尋權限（暫由本機海巡同步）');continue}
+ const lag=Date.now()-stamp.getTime()>(item.channel==='Opera'?50:80)*60000?' · 連線狀態已過期':''
+ make(panel,'div',item.channel+' ｜ '+(item.channel==='Opera'?'上傳連線正常':item.message)+' · 新增 '+item.added+' 則 · '+stamp.toLocaleString('zh-TW')+lag)
+ }
+ if(!res.data.some(r=>r.channel==='Opera'))make(panel,'div','Opera ｜ 尚無上傳紀錄')
+ }catch{panel.textContent='尚未取得收集狀態，仍可審核既有紀錄。'}
+}
+async function sync(){
+ if(busy||dirty()&&!confirm('同步會捨棄尚未儲存的變更，確定繼續？'))return
+ busy=true;el('#queue').inert=true
+ const msg=el('#app').hidden?el('#error'):el('#latest')
+ msg.textContent='同步中…'
+ try{
+ const member=await db.from('patrol_members').select('display_name,user_id').maybeSingle()
+ if(member.error)throw member.error
+ if(!member.data){data=[];render();el('#app').hidden=true;el('#login').hidden=false;el('#error').textContent='帳號尚未授權，請聯絡管理員。';return}
+ const rows=[]
+ for(let start=0;;start+=500){
+ const res=await db.from('patrol_posts').select('*').order('post_date',{ascending:false,nullsFirst:false}).order('id').range(start,start+499)
+ if(res.error)throw res.error
+ rows.push(...res.data);if(res.data.length<500)break
+ }
+ for(const row of rows)if(sharedRemoved(row)&&Object.hasOwn(legacy,row.id))clearLegacy(row)
+ await mergeReads(member.data.user_id,rows)
+ data=rows.map(d=>{const s=states.indexOf(d.status);return {...d,date:d.post_date||'',time:d.post_date||'日期未填',state:s>=0?s:0,group:'品牌討論',origin:'雲端',source:d.source||'未分類'}})
+ render()
+ el('#error').textContent='';el('#login').hidden=true;el('#app').hidden=false
+ el('#msg').textContent=''
+ await channels()
+ el('#latest').textContent=(member.data.display_name.replace(/\u4e3b\u7ba1/g,'').trim()||'紅斗泥')+' · '+data.filter(d=>!isRemoved(d)).length+' 則 · '+new Date().toLocaleTimeString()+' 同步。按「同步紀錄」取得最新變更。'
+ }catch{msg.textContent='同步失敗，請檢查網路或重新登入。'}
+ finally{busy=false;el('#queue').inert=false}
+}
+el('#login').onsubmit=async e=>{
+ e.preventDefault()
+ const btn=el('#login button'),name=el('#account').value.trim()
+ btn.disabled=true;el('#error').textContent='登入中…'
+ try{
+ const res=await db.auth.signInWithPassword({email:name.toLowerCase()==='hongtouni'?'hongtouni'+'@gmail.com':name,password:el('#pass').value})
+ if(res.error)throw res.error
+ if(tabStore){tabStore.setItem(untilKey,String(Date.now()+12*3600000));watchExpiry()}
+ await sync()
+ }catch{el('#error').textContent='登入失敗，請檢查帳號、密碼及網路。'}
+ finally{btn.disabled=false;el('#pass').value=''}
+}
+el('#runNow').onclick=sync
+setInterval(()=>{
+ const active=document.activeElement
+ const editing=active&&el('#queue').contains(active)&&['INPUT','TEXTAREA','SELECT'].includes(active.tagName)
+ if(!document.hidden&&!el('#app').hidden&&!busy&&!dirty()&&el('#monthly').hidden&&!el('#queue').querySelector('.full:not([hidden])')&&!editing)sync()
+},120000)
+el('#resetDemo').onclick=async()=>{
+ if(busy||dirty()&&!confirm('捨棄未儲存的修改並登出？'))return
+ window.onbeforeunload=null;el('#app').hidden=true
+ try{await db.auth.signOut({scope:'local'})}finally{clearTab();location.reload()}
+}
+let expiryTimer
+function watchExpiry(){
+ clearTimeout(expiryTimer)
+ if(!tabStore)return
+ if(timeLeft()>0){expiryTimer=setTimeout(watchExpiry,timeLeft()+10);return}
+ clearTab();window.onbeforeunload=null;location.reload()
+}
+async function restoreLogin(){
+ if(!tabStore){el('#login small').textContent='瀏覽器未允許儲存，重新整理後需重新登入。';return}
+ if(!(timeLeft()>0))return
+ watchExpiry()
+ const btn=el('#login button')
+ btn.disabled=true;el('#error').textContent='正在恢復登入…'
+ try{
+  const {data,error}=await db.auth.getSession()
+  if(error||!data.session)throw Error()
+  await sync()
+ }catch{clearTimeout(expiryTimer);clearTab();el('#error').textContent='登入已失效，請重新登入。'}
+ finally{btn.disabled=false}
+}
+restoreLogin()
 </script></html>
 
 
